@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script>
+            // Normalize layout so it appears similar across Windows display scaling (e.g. 125%, 150%).
+            // We adjust the root rem size inversely to devicePixelRatio.
+            (function(){
+                function apply() {
+                    if (document.documentElement.hasAttribute('data-fixed-scale-off')) return; // opt-out hook
+                        var dpr = window.devicePixelRatio || 1;
+                        // Only adjust if scaling above baseline ~1
+                        if (dpr > 1.02) {
+                            var base = 16 / dpr; // invert scaling so rem-based layout matches 100% baseline
+                            document.documentElement.style.fontSize = base + 'px';
+                            document.documentElement.dataset.dprNormalized = 'true';
+                        } else {
+                            document.documentElement.style.fontSize = '';
+                            delete document.documentElement.dataset.dprNormalized;
+                        }
+                }
+                window.addEventListener('resize', apply);
+                // Some browsers fire 'resize' before content; ensure execution after paint
+                document.addEventListener('DOMContentLoaded', apply);
+                apply();
+            })();
+        </script>
+    <link href="./dist/newtab.css" rel="stylesheet">
+    <title>new-tab</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="./dist/newtab.js"></script>
+</body>
+</html>

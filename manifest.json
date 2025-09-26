@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "sideBar",
+  "version": "1.0",
+  "description": "sideBar by hermione",
+  "permissions": [
+    "sidePanel",
+    "tts",
+    "alarms",
+    "history",
+    "bookmarks",
+    "topSites",
+    "identity",
+    "tabs",
+    "sessions",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.googleapis.com/*"
+  ],
+  "oauth2": {
+    "client_id": "386418392449-ngil08o1p0tkkvb7ggci7i6q0i61p6pq.apps.googleusercontent.com",
+    "scopes": ["openid", "email", "profile"]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Toggle Side Panel"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  }
+}

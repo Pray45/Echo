@@ -1,0 +1,75 @@
+### Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+*.tgz
+
+### Build outputs
+dist/
+build/
+coverage/
+.parcel-cache
+.rpt2_cache/
+.cache/
+*.cache
+
+### Vite / Temp
+vite.config.timestamp-* 
+*.temp
+
+### Logs
+logs/
+*.log
+*.log.*
+
+### OS / Editor
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.Spotlight-V100
+.Trashes
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+### Environment / Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+*.crt
+*.der
+
+### Chrome Extension Packaged Artifacts
+*.crx
+*.pem
+*.zip
+
+### TypeScript
+*.tsbuildinfo
+
+### Misc
+*.orig
+*.rej
+*.bak
+*.tmp
+__MACOSX/
+
+### Ignore local data caches if any
+storage.json
+
+### Generated assets (uncommitted processed CSS if you want) - comment out if you commit
+output.css
+

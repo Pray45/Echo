@@ -10,12 +10,70 @@ import DailyQuote from './components/ui/DailyQuote.jsx';
 import MiniCalendar from './components/ui/MiniCalendar.jsx';
 import FrequentSites from './components/ui/FrequentSites.jsx';
 
+// LinkedIn SVG Icon Component
+const LinkedInIcon = ({ onLoad }) => {
+  useEffect(() => {
+    onLoad();
+  }, [onLoad]);
+  
+  return (
+    <svg className="w-full h-full object-contain" viewBox="0 0 24 24" fill="white">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+    </svg>
+  );
+};
+
 function App() {
   const [planetLoaded, setPlanetLoaded] = useState(false);
-  const [iconsRemaining, setIconsRemaining] = useState(6);
+  const [iconsRemaining, setIconsRemaining] = useState(8);
   const [searchShowingSuggestions, setSearchShowingSuggestions] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [visibleSites, setVisibleSites] = useState(6); // responsive count for frequent sites
+  const [planetTheme, setPlanetTheme] = useState('mars');
+
+  // Load planet theme from settings
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        if (chrome?.storage?.sync) {
+          chrome.storage.sync.get(['extSettings'], (res) => {
+            if (res?.extSettings?.planetTheme) {
+              setPlanetTheme(res.extSettings.planetTheme);
+            }
+          });
+        } else {
+          const raw = localStorage.getItem('extSettings');
+          if (raw) {
+            const settings = JSON.parse(raw);
+            if (settings.planetTheme) {
+              setPlanetTheme(settings.planetTheme);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load planet theme setting', e);
+      }
+    };
+    loadSettings();
+
+    // Listen for settings changes
+    const handleStorageChange = (changes) => {
+      if (changes.extSettings?.newValue?.planetTheme) {
+        console.log('[App] Planet theme changed to:', changes.extSettings.newValue.planetTheme);
+        setPlanetTheme(changes.extSettings.newValue.planetTheme);
+      }
+    };
+
+    if (chrome?.storage?.onChanged) {
+      chrome.storage.onChanged.addListener(handleStorageChange);
+      return () => chrome.storage.onChanged.removeListener(handleStorageChange);
+    }
+  }, []);
+
+  // Debug: Log when planet theme changes
+  useEffect(() => {
+    console.log('[App] Current planet theme:', planetTheme);
+  }, [planetTheme]);
 
   // Responsive recalculation based on window width (covers different resolutions & OS scale)
   useEffect(() => {
@@ -48,11 +106,13 @@ function App() {
     return !(planetLoaded && iconsRemaining === 0);
   }, [planetLoaded, iconsRemaining]);
 
-  const dockItems = [
+const dockItems = [
     { title: 'Instagram', href: 'https://instagram.com/', icon: <img alt="Instagram" src="https://cdn.simpleicons.org/instagram/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
     { title: 'ChatGPT', href: 'https://chat.openai.com/', icon: <img alt="ChatGPT" src="https://cdn.simpleicons.org/openai/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
     { title: 'Perplexity', href: 'https://www.perplexity.ai/', icon: <img alt="Perplexity" src="https://cdn.simpleicons.org/perplexity/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
     { title: 'Claude', href: 'https://claude.ai/', icon: <img alt="Claude" src="https://cdn.simpleicons.org/anthropic/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
+    { title: 'Gemini', href: 'https://gemini.google.com/', icon: <img alt="Gemini" src="https://cdn.simpleicons.org/googlegemini/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
+    { title: 'LinkedIn', href: 'https://www.linkedin.com/', icon: <LinkedInIcon onLoad={handleIconDone} /> },
     { title: 'GitHub', href: 'https://github.com/', icon: <img alt="GitHub" src="https://cdn.simpleicons.org/github/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
     { title: 'YouTube', href: 'https://www.youtube.com/', icon: <img alt="YouTube" src="https://cdn.simpleicons.org/youtube/ffffff" className="w-full h-full object-contain" onLoad={handleIconDone} onError={handleIconDone} /> },
   ];
@@ -106,7 +166,7 @@ function App() {
       </div>
       
       {/* 3D Scene */}
-      <PlanetScene onLoadingChange={handlePlanetLoading} />
+      <PlanetScene key={planetTheme} planetTheme={planetTheme} onLoadingChange={handlePlanetLoading} />
 
   {/* Bottom left mini calendar */}
   <MiniCalendar />

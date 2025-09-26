@@ -6,7 +6,7 @@ import React, { useEffect, useState, useRef } from 'react';
 */
 export default function ExtensionSettings({ onClose }) {
   const [settings, setSettings] = useState({
-    theme: 'auto',          // auto | light | dark
+    planetTheme: 'mars',    // mars | moon
     showQuote: true,
     showCalendar: true,
     reduceAnimations: false,
@@ -81,24 +81,35 @@ export default function ExtensionSettings({ onClose }) {
 
         {/* Body */}
         <div className="p-5 space-y-8 overflow-y-auto custom-scrollbar text-[13px] leading-relaxed">
-          {/* Appearance */}
+          {/* Personalization */}
           <section>
-            <h3 className="text-white/80 font-medium mb-3 text-xs uppercase tracking-wide">Appearance</h3>
+            <h3 className="text-white/80 font-medium mb-3 text-xs uppercase tracking-wide">Personalization</h3>
             <div className="grid grid-cols-1 gap-3">
               <div className="flex items-center justify-between gap-4">
                 <label className="flex flex-col flex-1 min-w-0">
                   <span className="text-white/70 mb-1">Theme</span>
                   <select
-                    value={settings.theme}
-                    onChange={e => setField('theme', e.target.value)}
-                    className="bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-white/90 focus:outline-none focus:ring-2 focus:ring-white/30"
+                    value={settings.planetTheme}
+                    onChange={e => setField('planetTheme', e.target.value)}
+                    className="bg-neutral-800/80 border border-white/15 rounded-lg px-3 py-2 text-white/90 focus:outline-none focus:ring-2 focus:ring-white/30"
+                    style={{
+                      backgroundColor: '#262626',
+                      color: '#ffffff'
+                    }}
                   >
-                    <option value="auto">Auto</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
+                    <option value="mars" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Mars Theme</option>
+                    <option value="moon" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Moon Theme</option>
+                    <option value="earth" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Earth Theme</option>
                   </select>
                 </label>
               </div>
+            </div>
+          </section>
+
+          {/* Appearance */}
+          <section>
+            <h3 className="text-white/80 font-medium mb-3 text-xs uppercase tracking-wide">Appearance</h3>
+            <div className="grid grid-cols-1 gap-3">
               <label className="flex items-start gap-3 cursor-pointer group">
                 <input
                   type="checkbox"
@@ -143,7 +154,7 @@ export default function ExtensionSettings({ onClose }) {
               <button
                 onClick={() => {
                   if (!confirm('Reset all extension settings to default?')) return;
-                  setSettings({ theme: 'auto', showQuote: true, showCalendar: true, reduceAnimations: false });
+                  setSettings({ planetTheme: 'mars', showQuote: true, showCalendar: true, reduceAnimations: false });
                 }}
                 className="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-[12px]"
               >Reset Settings</button>

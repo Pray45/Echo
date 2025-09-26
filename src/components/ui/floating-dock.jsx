@@ -83,7 +83,7 @@ const FloatingDockDesktop = ({
       onMouseMove={(e) => mouseX.set(e.pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
       className={cn(
-        "flex h-20 items-end gap-5 rounded-2xl bg-neutral-800/40 px-5 pb-4 backdrop-blur-sm border border-white/10 dark:bg-neutral-800/40",
+        "flex h-16 items-end gap-3 rounded-xl bg-neutral-800/40 px-4 pb-3 backdrop-blur-sm border border-white/10 dark:bg-neutral-800/40",
         className
       )}>
       {items.map((item) => (
@@ -107,11 +107,11 @@ function IconContainer({
     return val - bounds.x - bounds.width / 2;
   });
 
-  let widthTransform = useTransform(distance, [-150, 0, 150], [56, 96, 56]);
-  let heightTransform = useTransform(distance, [-150, 0, 150], [56, 96, 56]);
+  let widthTransform = useTransform(distance, [-150, 0, 150], [44, 72, 44]);
+  let heightTransform = useTransform(distance, [-150, 0, 150], [44, 72, 44]);
 
-  let widthTransformIcon = useTransform(distance, [-150, 0, 150], [28, 48, 28]);
-  let heightTransformIcon = useTransform(distance, [-150, 0, 150], [28, 48, 28]);
+  let widthTransformIcon = useTransform(distance, [-150, 0, 150], [22, 36, 22]);
+  let heightTransformIcon = useTransform(distance, [-150, 0, 150], [22, 36, 22]);
 
   let width = useSpring(widthTransform, {
     mass: 0.1,

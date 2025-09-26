@@ -221,70 +221,89 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
   return (
     <div ref={boxRef} className={`pointer-events-auto relative inline-block w-full max-w-[30rem] ${className}`}>
       <div className="relative group">
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => {
-            if (!query) {
-              loadRandomSuggestionsRef.current?.();
-            } else if (suggestions.length) {
-              setOpen(true);
-            }
-          }}
-          onKeyDown={onKey}
-          placeholder="Search history, bookmarks, web..."
-          className="w-full px-2 pb-2 pt-3 bg-transparent border-0 border-b border-white/30 focus:border-white/70 outline-none text-sm md:text-base text-white placeholder-white/40 tracking-wide transition"
-        />
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 group-focus-within:text-white/80">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        {/* Modern glassmorphism container */}
+        <div className="relative bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.3)] transition-all duration-300 group-focus-within:bg-white/15 group-focus-within:border-white/30 group-focus-within:shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => {
+              if (!query) {
+                loadRandomSuggestionsRef.current?.();
+              } else if (suggestions.length) {
+                setOpen(true);
+              }
+            }}
+            onKeyDown={onKey}
+            placeholder="Search history, bookmarks, web..."
+            className="w-full px-6 py-4 bg-transparent border-0 outline-none text-base text-white placeholder-white/50 tracking-wide font-light rounded-2xl"
+          />
+          
+          {/* Search icon */}
+          <div className="absolute right-6 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-white/70 transition-colors duration-300">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </div>
         </div>
       </div>
       {open && suggestions.length > 0 && (
-        <div className="absolute left-0 top-full w-full mt-2 z-50 max-h-50 overflow-y-auto pr-1 space-y-[2px] custom-thin-scrollbar">
-          {suggestions.map((s, i) => {
-            let primary = null;
-            let altHost = null;
-            try {
-              const u = new URL(s.url);
-              altHost = u.hostname;
-              primary = `https://www.google.com/s2/favicons?sz=32&domain=${u.hostname}`;
-            } catch { /* ignore */ }
-            return (
-              <button
-                key={(s.url || s.title) + i}
-                onClick={() => visit(s.url)}
-                className={`w-full text-left flex items-center gap-3 text-sm px-2 py-2 rounded-md border border-transparent hover:border-white/15 hover:bg-white/5 transition ${i === active ? 'bg-white/10 border-white/20' : ''}`}
-              >
-                <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 bg-white/10 flex items-center justify-center text-[10px] font-semibold text-white/70">
-                  {primary ? (
-                    <img
-                      src={primary}
-                      alt=""
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        if (!altHost) return;
-                        if (!e.currentTarget.dataset.fallback) {
-                          e.currentTarget.dataset.fallback = 'ddg';
-                          e.currentTarget.src = `https://icons.duckduckgo.com/ip3/${altHost}.ico`;
-                        } else {
-                          const parent = e.currentTarget.parentElement;
-                          if (parent) parent.innerHTML = `<span style=\"line-height:1\">${altHost[0]?.toUpperCase() || '•'}</span>`;
-                        }
-                      }}
-                    />
-                  ) : (
-                    <span>{(s.title || '•').charAt(0).toUpperCase()}</span>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-white/90 truncate font-medium leading-tight">{s.title}</div>
-                  {s.url && <div className="text-white/45 truncate text-[11px] leading-tight">{s.url}</div>}
-                </div>
-              </button>
-            );
-          })}
+        <div className="absolute left-0 top-full w-full mt-3 z-50 max-h-80 overflow-y-auto bg-black/40 backdrop-blur-xl border border-white/20 rounded-2xl shadow-[0_12px_48px_rgba(0,0,0,0.4)] p-2">
+          <div className="space-y-1">
+            {suggestions.map((s, i) => {
+              let primary = null;
+              let altHost = null;
+              try {
+                const u = new URL(s.url);
+                altHost = u.hostname;
+                primary = `https://www.google.com/s2/favicons?sz=32&domain=${u.hostname}`;
+              } catch { /* ignore */ }
+              return (
+                <button
+                  key={(s.url || s.title) + i}
+                  onClick={() => visit(s.url)}
+                  className={`w-full text-left flex items-center gap-4 text-sm px-4 py-3 rounded-xl transition-all duration-200 ${
+                    i === active 
+                      ? 'bg-white/20 border-white/30 shadow-lg' 
+                      : 'hover:bg-white/10 hover:border-white/20'
+                  } border border-transparent`}
+                >
+                  <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-white/15 backdrop-blur-sm flex items-center justify-center text-xs font-medium text-white/80 shadow-sm">
+                    {primary ? (
+                      <img
+                        src={primary}
+                        alt=""
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          if (!altHost) return;
+                          if (!e.currentTarget.dataset.fallback) {
+                            e.currentTarget.dataset.fallback = 'ddg';
+                            e.currentTarget.src = `https://icons.duckduckgo.com/ip3/${altHost}.ico`;
+                          } else {
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) parent.innerHTML = `<span style=\"line-height:1; font-size: 14px; font-weight: 600;\">${altHost[0]?.toUpperCase() || '•'}</span>`;
+                          }
+                        }}
+                      />
+                    ) : (
+                      <span>{(s.title || '•').charAt(0).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-white/95 truncate font-medium leading-snug mb-1">{s.title}</div>
+                    {s.url && <div className="text-white/50 truncate text-xs leading-snug">{s.url}</div>}
+                  </div>
+                  
+                  {/* Type indicator */}
+                  <div className="text-xs text-white/40 font-medium uppercase tracking-wider opacity-60">
+                    {s.type === 'bookmark' ? '★' : s.type === 'history' ? '🕒' : s.type === 'tab' ? '📑' : s.type === 'top' ? '🔝' : '⏮️'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

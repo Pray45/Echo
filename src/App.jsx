@@ -153,11 +153,11 @@ const dockItems = [
         </button>
         <AccountAvatar />
       </div>
-      {/* Left half overlay container for clock + search */}
-  <div className="fixed left-0 inset-y-0 w-full md:w-1/2 flex flex-col items-center md:items-center justify-center gap-6 px-4 md:px-6 pointer-events-none" style={{ zIndex: 30 }}>
+      {/* Clock and SearchBox in center - SearchBox under Clock */}
+      <div className="fixed left-0 inset-y-0 w-full md:w-1/2 flex flex-col items-center md:items-center justify-center gap-6 px-4 md:px-6 pointer-events-none" style={{ zIndex: 30 }}>
         <Clock />
-        {/* Search + Todo wrapper uses fluid clamp width for various resolutions / zoom levels */}
-  <div className="pointer-events-auto flex flex-col gap-2 w-full max-w-[clamp(16.25rem,48vw,33.75rem)]">
+        {/* Search + Todo wrapper under the clock */}
+        <div className="pointer-events-auto flex flex-col gap-2 w-full max-w-[24rem]">
           <SearchBox onSuggestionsVisibilityChange={setSearchShowingSuggestions} />
           <div className={`transition-opacity duration-200 ${searchShowingSuggestions ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
             <TodoList />

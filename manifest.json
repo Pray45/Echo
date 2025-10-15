@@ -2,10 +2,11 @@
   "manifest_version": 3,
   "name": "sideBar",
   "version": "1.0",
-  "description": "sideBar by hermione",
+  "description": "sideBar",
   "permissions": [
     "sidePanel",
     "tts",
+    "scripting",
     "alarms",
     "history",
     "bookmarks",
@@ -15,11 +16,9 @@
     "sessions",
     "storage"
   ],
-  "host_permissions": [
-    "https://www.googleapis.com/*"
-  ],
+  "host_permissions": ["https://www.googleapis.com/*"],
   "oauth2": {
-    "client_id": "386418392449-ngil08o1p0tkkvb7ggci7i6q0i61p6pq.apps.googleusercontent.com",
+    "client_id": "386418392449-ngi l08o1p0tkkvb7ggci7i6q0i61p6pq.apps.googleusercontent.com",
     "scopes": ["openid", "email", "profile"]
   },
   "background": {
@@ -29,9 +28,9 @@
     "default_title": "Toggle Side Panel"
   },
   "side_panel": {
-    "default_path": "sidepanel.html"
+    "default_path": "./sidepanel/sidepanel.html"
   },
   "chrome_url_overrides": {
-    "newtab": "newtab.html"
+    "newtab": "./newtab/newtab.html"
   }
 }

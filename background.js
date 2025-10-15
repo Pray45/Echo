@@ -111,22 +111,3 @@ chrome.alarms.onAlarm.addListener((alarm) => {
     announceTime();
   }
 });
-
-chrome.runtime.onInstalled.addListener(async () => {
-  console.log('sideBar extension installed successfully');
-  
-  try {
-    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
-    console.log('Side panel behavior set successfully');
-  } catch (error) {
-    console.log('setPanelBehavior not available, using alternative approach');
-  }
-  
-  // Setup time announcements
-  setupTimeAlarms();
-});
-
-// Also setup time announcements when the service worker starts
-chrome.runtime.onStartup.addListener(() => {
-  setupTimeAlarms();
-});

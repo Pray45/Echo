@@ -1,55 +1,15 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useSettings } from '../../hooks/useSettings.js';
 
 /* ExtensionSettings
    A lightweight settings modal for managing extension preferences.
    Persists settings in chrome.storage.sync (with localStorage fallback).
 */
 export default function ExtensionSettings({ onClose }) {
-  const [settings, setSettings] = useState({
-    planetTheme: 'mars',    // mars | moon
-    showQuote: true,
-    showCalendar: true,
-    reduceAnimations: false,
-  });
-  const [loaded, setLoaded] = useState(false);
+  const { settings, updateSetting, resetSettings } = useSettings();
   const ref = useRef(null);
 
-  // Load settings
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        if (chrome?.storage?.sync) {
-          chrome.storage.sync.get(['extSettings'], (res) => {
-            if (!active) return;
-            if (res?.extSettings) setSettings(s => ({ ...s, ...res.extSettings }));
-            setLoaded(true);
-          });
-        } else {
-          const raw = localStorage.getItem('extSettings');
-            if (raw) setSettings(s => ({ ...s, ...JSON.parse(raw) }));
-            setLoaded(true);
-        }
-      } catch (e) {
-        console.warn('Settings load failed', e);
-        setLoaded(true);
-      }
-    };
-    load();
-    return () => { active = false; };
-  }, []);
-
-  // Persist settings (debounced minimal)
-  useEffect(() => {
-    if (!loaded) return;
-    const toSave = { ...settings };
-    if (chrome?.storage?.sync) {
-      chrome.storage.sync.set({ extSettings: toSave });
-    } else {
-      localStorage.setItem('extSettings', JSON.stringify(toSave));
-    }
-  }, [settings, loaded]);
-
+  // Close modal when clicking outside
   useEffect(() => {
     const handler = (e) => {
       if (!ref.current || ref.current.contains(e.target)) return;
@@ -59,7 +19,10 @@ export default function ExtensionSettings({ onClose }) {
     return () => document.removeEventListener('pointerdown', handler);
   }, [onClose]);
 
-  const setField = (k, v) => setSettings(s => ({ ...s, [k]: v }));
+  const handleResetSettings = () => {
+    if (!confirm('Reset all extension settings to default?')) return;
+    resetSettings();
+  };
 
   return (
     <div className="fixed inset-0 z-[12000] flex items-center justify-center">
@@ -90,7 +53,7 @@ export default function ExtensionSettings({ onClose }) {
                   <span className="text-white/70 mb-1">Theme</span>
                   <select
                     value={settings.planetTheme}
-                    onChange={e => setField('planetTheme', e.target.value)}
+                    onChange={e => updateSetting('planetTheme', e.target.value)}
                     className="bg-neutral-800/80 border border-white/15 rounded-lg px-3 py-2 text-white/90 focus:outline-none focus:ring-2 focus:ring-white/30"
                     style={{
                       backgroundColor: '#262626',
@@ -100,6 +63,7 @@ export default function ExtensionSettings({ onClose }) {
                     <option value="mars" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Mars Theme</option>
                     <option value="moon" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Moon Theme</option>
                     <option value="earth" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Earth Theme</option>
+                    <option value="countdown" style={{ backgroundColor: '#262626', color: '#ffffff' }}>Countdown Theme</option>
                   </select>
                 </label>
               </div>
@@ -115,9 +79,9 @@ export default function ExtensionSettings({ onClose }) {
                   type="checkbox"
                   className="mt-1 w-4 h-4 accent-emerald-500/80"
                   checked={settings.reduceAnimations}
-                  onChange={e => setField('reduceAnimations', e.target.checked)}
+                  onChange={e => updateSetting('reduceAnimations', e.target.checked)}
                 />
-                <span className="text-white/70">Reduce motion & subtle animations</span>
+                <span className="text-white/70">Reduce motion & subtle animations (disables mouse tracking)</span>
               </label>
             </div>
           </section>
@@ -131,7 +95,7 @@ export default function ExtensionSettings({ onClose }) {
                   type="checkbox"
                   className="mt-1 w-4 h-4 accent-emerald-500/80"
                   checked={settings.showQuote}
-                  onChange={e => setField('showQuote', e.target.checked)}
+                  onChange={e => updateSetting('showQuote', e.target.checked)}
                 />
                 <span className="text-white/70">Show daily quote</span>
               </label>
@@ -140,7 +104,7 @@ export default function ExtensionSettings({ onClose }) {
                   type="checkbox"
                   className="mt-1 w-4 h-4 accent-emerald-500/80"
                   checked={settings.showCalendar}
-                  onChange={e => setField('showCalendar', e.target.checked)}
+                  onChange={e => updateSetting('showCalendar', e.target.checked)}
                 />
                 <span className="text-white/70">Show mini calendar</span>
               </label>
@@ -152,10 +116,7 @@ export default function ExtensionSettings({ onClose }) {
             <h3 className="text-white/80 font-medium mb-3 text-xs uppercase tracking-wide">Data & Privacy</h3>
             <div className="space-y-3">
               <button
-                onClick={() => {
-                  if (!confirm('Reset all extension settings to default?')) return;
-                  setSettings({ planetTheme: 'mars', showQuote: true, showCalendar: true, reduceAnimations: false });
-                }}
+                onClick={handleResetSettings}
                 className="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-[12px]"
               >Reset Settings</button>
               <div className="text-white/40 text-[11px] leading-relaxed">

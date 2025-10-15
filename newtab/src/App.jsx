@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import PlanetScene from './components/PlanetScene.jsx';
+import CountdownBG from './components/CountdownBG.jsx';
 import { FloatingDock } from './components/ui/floating-dock.jsx';
 import Clock from './components/ui/Clock.jsx';
 import SearchBox from './components/ui/SearchBox.jsx';
@@ -9,6 +10,7 @@ import ExtensionSettings from './components/ui/ExtensionSettings.jsx';
 import DailyQuote from './components/ui/DailyQuote.jsx';
 import MiniCalendar from './components/ui/MiniCalendar.jsx';
 import FrequentSites from './components/ui/FrequentSites.jsx';
+import { useSettings } from './hooks/useSettings.js';
 
 // LinkedIn SVG Icon Component
 const LinkedInIcon = ({ onLoad }) => {
@@ -29,51 +31,15 @@ function App() {
   const [searchShowingSuggestions, setSearchShowingSuggestions] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [visibleSites, setVisibleSites] = useState(6); // responsive count for frequent sites
-  const [planetTheme, setPlanetTheme] = useState('mars');
+  
+  // Use settings hook
+  const { settings, loaded: settingsLoaded } = useSettings();
 
   // Load planet theme from settings
   useEffect(() => {
-    const loadSettings = async () => {
-      try {
-        if (chrome?.storage?.sync) {
-          chrome.storage.sync.get(['extSettings'], (res) => {
-            if (res?.extSettings?.planetTheme) {
-              setPlanetTheme(res.extSettings.planetTheme);
-            }
-          });
-        } else {
-          const raw = localStorage.getItem('extSettings');
-          if (raw) {
-            const settings = JSON.parse(raw);
-            if (settings.planetTheme) {
-              setPlanetTheme(settings.planetTheme);
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('Failed to load planet theme setting', e);
-      }
-    };
-    loadSettings();
-
-    // Listen for settings changes
-    const handleStorageChange = (changes) => {
-      if (changes.extSettings?.newValue?.planetTheme) {
-        console.log('[App] Planet theme changed to:', changes.extSettings.newValue.planetTheme);
-        setPlanetTheme(changes.extSettings.newValue.planetTheme);
-      }
-    };
-
-    if (chrome?.storage?.onChanged) {
-      chrome.storage.onChanged.addListener(handleStorageChange);
-      return () => chrome.storage.onChanged.removeListener(handleStorageChange);
-    }
-  }, []);
-
-  // Debug: Log when planet theme changes
-  useEffect(() => {
-    console.log('[App] Current planet theme:', planetTheme);
-  }, [planetTheme]);
+    // Theme is now handled by the useSettings hook
+    console.log('[App] Current settings:', settings);
+  }, [settings]);
 
   // Responsive recalculation based on window width (covers different resolutions & OS scale)
   useEffect(() => {
@@ -119,13 +85,20 @@ const dockItems = [
 
 
 
+  // If theme is 'countdown', show countdown background and no planet/space
+  const isCountdownTheme = settings.planetTheme === 'countdown';
+
   return (
-    <div className="bg-black text-white overflow-hidden" style={{ margin: 0, padding: 0 }}>
-  {/* Daily Quote top-left */}
-      <DailyQuote />
+  <div className="text-white overflow-hidden" style={{ margin: 0, padding: 0, background: isCountdownTheme ? '#18181b' : 'black' }}>
+      {/* Countdown background if selected */}
+  {/* In countdown theme, render countdown as a normal component above search bar */}
+  {isCountdownTheme && null}
+
+      {/* Daily Quote top-left - conditionally rendered */}
+      {settings.showQuote && <DailyQuote />}
+
       {/* Top center frequent sites (responsive visible count) */}
       <FrequentSites visible={visibleSites} />
-
 
       {/* Account avatar top-right */}
       <div className="fixed top-4 right-4 z-[10000] flex items-center gap-3">
@@ -153,25 +126,47 @@ const dockItems = [
         </button>
         <AccountAvatar />
       </div>
-      {/* Clock and SearchBox in center - SearchBox under Clock */}
-      <div className="fixed left-0 inset-y-0 w-full md:w-1/2 flex flex-col items-center md:items-center justify-center gap-6 px-4 md:px-6 pointer-events-none" style={{ zIndex: 30 }}>
-        <Clock />
-        {/* Search + Todo wrapper under the clock */}
-        <div className="pointer-events-auto flex flex-col gap-2 w-full max-w-[24rem]">
-          <SearchBox onSuggestionsVisibilityChange={setSearchShowingSuggestions} />
-          <div className={`transition-opacity duration-200 ${searchShowingSuggestions ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-            <TodoList />
+
+      {/* Centered SearchBox and TodoList for countdown theme, else normal layout */}
+      {isCountdownTheme ? (
+        <div className="w-full flex flex-col items-center px-4" style={{ zIndex: 30, position: 'relative', minHeight: '100vh', justifyContent: 'center' }}>
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 'min(10vw, 4rem)' }}>
+            <CountdownBG hideLabel />
+          </div>
+          <div className="pointer-events-auto flex flex-col gap-2 w-full max-w-[24rem]" style={{ marginTop: '2.5rem' }}>
+            <SearchBox onSuggestionsVisibilityChange={setSearchShowingSuggestions} />
+            <div className={`transition-opacity duration-200 ${searchShowingSuggestions ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <TodoList />
+            </div>
           </div>
         </div>
-      </div>
-      
-      {/* 3D Scene */}
-      <PlanetScene key={planetTheme} planetTheme={planetTheme} onLoadingChange={handlePlanetLoading} />
+      ) : (
+        <div className="fixed left-0 inset-y-0 w-full md:w-1/2 flex flex-col items-center md:items-center justify-center gap-6 px-4 md:px-6 pointer-events-none" style={{ zIndex: 30 }}>
+          <Clock />
+          {/* Search + Todo wrapper under the clock */}
+          <div className="pointer-events-auto flex flex-col gap-2 w-full max-w-[24rem]">
+            <SearchBox onSuggestionsVisibilityChange={setSearchShowingSuggestions} />
+            <div className={`transition-opacity duration-200 ${searchShowingSuggestions ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <TodoList />
+            </div>
+          </div>
+        </div>
+      )}
 
-  {/* Bottom left mini calendar */}
-  <MiniCalendar />
+      {/* 3D Scene - pass settings for mouse tracking control */}
+      {!isCountdownTheme && (
+        <PlanetScene 
+          key={settings.planetTheme} 
+          planetTheme={settings.planetTheme} 
+          onLoadingChange={handlePlanetLoading}
+          reduceAnimations={settings.reduceAnimations}
+        />
+      )}
 
-  {/* Bottom center dock - improved centering & spacing */}
+      {/* Bottom left mini calendar - conditionally rendered */}
+      {settings.showCalendar && <MiniCalendar />}
+
+      {/* Bottom center dock - improved centering & spacing */}
       <div className="fixed inset-x-0 bottom-4 flex justify-center pointer-events-none" style={{ zIndex: 9998 }}>
         <div className="pointer-events-auto flex justify-center items-end">
           <FloatingDock
@@ -181,7 +176,6 @@ const dockItems = [
           />
         </div>
       </div>
-
 
       {/* Settings modal */}
       {showSettings && (

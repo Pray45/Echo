@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 // Clean and simple planet scene component
-export default function PlanetScene({ onLoadingChange, planetTheme = 'mars' }) {
+export default function PlanetScene({ onLoadingChange, planetTheme = 'mars', reduceAnimations = false }) {
   const containerRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -404,9 +404,12 @@ export default function PlanetScene({ onLoadingChange, planetTheme = 'mars' }) {
       }
     }
     
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointerup', onPointerUp);
+    // Add mouse event listeners only if animations are enabled
+    if (!reduceAnimations) {
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointerup', onPointerUp);
+    }
 
     // Resize handling
     function onResize() {
@@ -523,9 +526,14 @@ export default function PlanetScene({ onLoadingChange, planetTheme = 'mars' }) {
     // Cleanup
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
+      
+      // Remove event listeners only if they were added
+      if (!reduceAnimations) {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('pointerup', onPointerUp);
+      }
+      
       window.removeEventListener('resize', onResize);
       
       // Reset cursor on cleanup
@@ -547,7 +555,7 @@ export default function PlanetScene({ onLoadingChange, planetTheme = 'mars' }) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [planetTheme, reduceAnimations]);
 
   return (
     <div className="fixed inset-0 w-screen h-screen overflow-hidden bg-black" style={{ margin: 0, padding: 0 }}>

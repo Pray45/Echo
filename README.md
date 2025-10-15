@@ -1,1 +1,1 @@
-# Custom Side Panel Chrome Extension
+# Custom Extension

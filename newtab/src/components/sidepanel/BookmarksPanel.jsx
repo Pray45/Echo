@@ -1,9 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Bookmark,
+  ChevronRight,
+  ChevronsUpDown,
+  Folder,
+  FolderPlus,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import DockIcon from '../ui/DockIcon.jsx';
+import { Button } from '../ui/button.jsx';
+import { Input } from '../ui/input.jsx';
+import { Label } from '../ui/label.jsx';
+import { Badge } from '../ui/badge.jsx';
+import { Kbd } from '../ui/kbd.jsx';
 import { getHostname, normalizeDockUrl, suggestTitleFromUrl } from '../../lib/dockLinks.js';
 import { useBookmarksVault } from '../../hooks/useBookmarksVault.js';
 
-export default function BookmarksPanel() {
+export default function BookmarksPanel({ embedded = false }) {
   const {
     items,
     createFolder,
@@ -247,26 +264,24 @@ export default function BookmarksPanel() {
           <div key={item.id}>
             <div
               style={{ paddingLeft: `${6 + depth * 14}px` }}
-              className={`group flex items-center gap-1 pr-1.5 h-7 rounded-[4px] transition-colors ${
+              className={`group flex items-center gap-1 pr-1.5 h-7 rounded-md transition-colors ${
                 isSelected
-                  ? 'bg-[#22262e] text-zinc-100'
-                  : 'text-zinc-300 hover:bg-[#1a1c21] hover:text-zinc-100'
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-foreground/85 hover:bg-accent/60 hover:text-foreground'
               }`}
             >
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => toggleFolder(item.id)}
-                className="p-0.5 text-zinc-500 hover:text-zinc-200 cursor-pointer shrink-0"
+                className="h-5 w-5 text-muted-foreground hover:text-foreground shrink-0"
                 title={item.expanded ? 'Collapse' : 'Expand'}
               >
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
+                <ChevronRight
                   className={`w-3.5 h-3.5 transition-transform ${item.expanded ? 'rotate-90' : ''}`}
-                >
-                  <path d="M6.22 4.22a.75.75 0 0 1 1.06 0l3.25 3.25a.75.75 0 0 1 0 1.06l-3.25 3.25a.75.75 0 0 1-1.06-1.06L8.94 8 6.22 5.28a.75.75 0 0 1 0-1.06Z" />
-                </svg>
-              </button>
+                />
+              </Button>
 
               <button
                 type="button"
@@ -276,72 +291,56 @@ export default function BookmarksPanel() {
                 }}
                 className="flex-1 min-w-0 flex items-center gap-1.5 text-left cursor-pointer"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  className="w-3.5 h-3.5 text-zinc-400 shrink-0"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
-                  />
-                </svg>
+                <Folder className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span className="text-[12.5px] font-medium truncate">{item.name}</span>
-                <span className="text-[10.5px] text-zinc-500 tabular-nums shrink-0">{children.length}</span>
+                <Badge variant="outline" className="px-1.5 py-0 text-[10px] text-muted-foreground tabular-nums border-border/70">
+                  {children.length}
+                </Badge>
               </button>
 
               <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => openCreateSite(item.id)}
-                  className="p-1 rounded-[3px] text-zinc-400 hover:text-zinc-100 hover:bg-[#2a2e37] cursor-pointer"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
                   title="Add site to folder"
                 >
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-3.5 h-3.5">
-                    <path strokeLinecap="round" d="M8 3.5v9M3.5 8h9" />
-                  </svg>
-                </button>
-                <button
+                  <Plus className="w-3.5 h-3.5" />
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => openEditItem(item)}
-                  className="p-1 rounded-[3px] text-zinc-400 hover:text-zinc-100 hover:bg-[#2a2e37] cursor-pointer"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
                   title="Rename or move folder"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3 h-3">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487Z" />
-                  </svg>
-                </button>
-                <button
+                  <Pencil className="w-3 h-3" />
+                </Button>
+                <Button
                   type="button"
+                  variant={isConfirming ? 'destructive' : 'ghost'}
+                  size={isConfirming ? 'xs' : 'icon-xs'}
                   onClick={() => handleDeleteClick(item)}
-                  className={`rounded-[3px] text-[10px] font-medium transition-colors cursor-pointer ${
-                    isConfirming
-                      ? 'px-1.5 py-0.5 bg-red-950/90 text-red-200 border border-red-700/60'
-                      : 'p-1 text-zinc-400 hover:text-red-300 hover:bg-[#2a2e37]'
-                  }`}
+                  className={isConfirming ? 'h-5 px-1.5 text-[10px]' : 'h-6 w-6 text-muted-foreground hover:text-red-300'}
                   title={isConfirming ? 'Click again to delete folder and contents' : 'Delete folder'}
                 >
-                  {isConfirming ? 'Delete?' : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3 h-3">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16m-10 4v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
-                    </svg>
-                  )}
-                </button>
+                  {isConfirming ? 'Delete?' : <Trash2 className="w-3 h-3" />}
+                </Button>
               </div>
             </div>
 
             {item.expanded && (
               <div
                 style={{ marginLeft: `${12 + depth * 14}px` }}
-                className="border-l border-[#23262e] pl-1 space-y-px"
+                className="border-l border-border pl-1 space-y-px"
               >
                 {children.length > 0 ? (
                   renderTreeNodes(item.id, 0)
                 ) : (
-                  <div className="pl-5 py-1 text-[11px] text-zinc-600">
+                  <div className="pl-5 py-1 text-[11px] text-muted-foreground/60">
                     Empty folder
                   </div>
                 )}
@@ -351,12 +350,11 @@ export default function BookmarksPanel() {
         );
       }
 
-      // Saved site row
       return (
         <div
           key={item.id}
           style={{ paddingLeft: `${10 + depth * 14}px` }}
-          className="group flex items-center gap-2 pr-1.5 h-7 rounded-[4px] hover:bg-[#1a1c21] transition-colors"
+          className="group flex items-center gap-2 pr-1.5 h-7 rounded-md hover:bg-accent/60 transition-colors"
         >
           <a
             href={item.url}
@@ -368,33 +366,33 @@ export default function BookmarksPanel() {
             <div className="w-4 h-4 shrink-0 flex items-center justify-center">
               <DockIcon title={item.name} href={item.url} className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[12.5px] text-zinc-200 group-hover:text-white truncate">{item.name}</span>
-            <span className="text-[10.5px] text-zinc-500 truncate ml-auto hidden sm:inline">
+            <span className="text-[12.5px] text-foreground/90 group-hover:text-foreground truncate">{item.name}</span>
+            <span className="text-[10.5px] text-muted-foreground truncate ml-auto hidden sm:inline">
               {getHostname(item.url)}
             </span>
           </a>
 
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => openEditItem(item)}
-              className="p-1 rounded-[3px] text-zinc-400 hover:text-zinc-100 hover:bg-[#2a2e37] cursor-pointer"
+              className="h-6 w-6 text-muted-foreground hover:text-foreground"
               title="Edit site"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487Z" />
-              </svg>
-            </button>
-            <button
+              <Pencil className="w-3 h-3" />
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => handleDeleteClick(item)}
-              className="p-1 rounded-[3px] text-zinc-400 hover:text-red-300 hover:bg-[#2a2e37] cursor-pointer"
+              className="h-6 w-6 text-muted-foreground hover:text-red-300"
               title="Delete site"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16m-10 4v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
-              </svg>
-            </button>
+              <Trash2 className="w-3 h-3" />
+            </Button>
           </div>
         </div>
       );
@@ -402,113 +400,104 @@ export default function BookmarksPanel() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-[#111214] text-zinc-100 select-none text-[13px] antialiased">
-      {/* Header */}
-      <header className="flex items-center justify-between px-3 py-2.5 border-b border-[#252830] bg-[#16181c]">
-        <div className="flex items-center gap-2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-4 text-zinc-400">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 4h14a1 1 0 0 1 1 1v15l-8-4-8 4V5a1 1 0 0 1 1-1Z" />
-          </svg>
-          <h1 className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-100">Bookmarks</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] text-zinc-500 tabular-nums">
-            {folderCount}F · {siteCount}S
-          </span>
-          <kbd className="text-[10px] font-mono text-zinc-400 bg-[#1e2025] border border-[#2c3038] px-1.5 py-0.5 rounded-[3px]">
-            Alt+X
-          </kbd>
-        </div>
-      </header>
+    <div
+      className={
+        embedded
+          ? 'flex-1 min-h-0 flex flex-col bg-background text-foreground select-none text-[13px] antialiased'
+          : 'h-screen w-full flex flex-col bg-background text-foreground select-none text-[13px] antialiased'
+      }
+    >
+      {!embedded && (
+        <header className="flex items-center justify-between px-3 py-2.5 border-b border-border bg-card">
+          <div className="flex items-center gap-2">
+            <Bookmark className="w-4 h-4 text-muted-foreground" />
+            <h1 className="text-[13px] font-semibold tracking-tight">Bookmarks</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] text-muted-foreground tabular-nums">
+              {folderCount}F · {siteCount}S
+            </span>
+            <Kbd>Alt+X</Kbd>
+          </div>
+        </header>
+      )}
 
       {/* Search & Toolbar */}
-      <div className="px-3 py-2 border-b border-[#252830] bg-[#141518] space-y-2">
+      <div className="px-3 py-2 border-b border-border bg-card/50 space-y-2">
         <div className="relative">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-          <input
+          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter folders and sites..."
-            className="w-full h-7 rounded-[4px] bg-[#111214] border border-[#2a2d34] focus:border-blue-500 pl-7 pr-6 text-[12px] text-zinc-100 placeholder-zinc-500 outline-none transition-colors"
+            className="h-7 pl-7 pr-6 bg-background"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
               aria-label="Clear filter"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-              </svg>
+              <X className="w-3 h-3" />
             </button>
           )}
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => openCreateFolder(selectedFolderId)}
-            className="flex-1 h-7 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-[4px] border border-[#2a2d34] bg-[#1b1d22] hover:bg-[#23262d] text-[11.5px] font-medium text-zinc-200 transition-colors cursor-pointer"
+            className="flex-1"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-3.5 h-3.5 text-zinc-400">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 11v4m-2-2h4" />
-            </svg>
+            <FolderPlus className="w-3.5 h-3.5 text-muted-foreground" />
             <span>New Folder</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => openCreateSite(selectedFolderId)}
-            className="flex-1 h-7 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-[4px] border border-[#2a2d34] bg-[#1b1d22] hover:bg-[#23262d] text-[11.5px] font-medium text-zinc-200 transition-colors cursor-pointer"
+            className="flex-1"
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-3.5 h-3.5 text-zinc-400">
-              <path strokeLinecap="round" d="M8 3.5v9M3.5 8h9" />
-            </svg>
+            <Plus className="w-3.5 h-3.5 text-muted-foreground" />
             <span>Add Site</span>
-          </button>
+          </Button>
           {folderCount > 0 && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon-sm"
               onClick={() => setAllExpanded(!folders.every((f) => f.expanded))}
-              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] border border-[#2a2d34] bg-[#1b1d22] hover:bg-[#23262d] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
               title={folders.every((f) => f.expanded) ? 'Collapse all folders' : 'Expand all folders'}
+              className="shrink-0"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3.5 h-3.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m7 15 5 5 5-5M7 9l5-5 5 5" />
-              </svg>
-            </button>
+              <ChevronsUpDown className="w-3.5 h-3.5 text-muted-foreground" />
+            </Button>
           )}
         </div>
       </div>
 
       {/* Location Breadcrumb Bar */}
-      <div className="px-3 py-1.5 border-b border-[#1f2229] bg-[#111214] flex items-center gap-1 text-[11px] text-zinc-500 overflow-x-auto">
+      <div className="px-3 py-1.5 border-b border-border/60 bg-background flex items-center gap-1 text-[11px] text-muted-foreground overflow-x-auto">
         <button
           type="button"
           onClick={() => setSelectedFolderId(null)}
-          className={`hover:text-zinc-200 cursor-pointer shrink-0 ${!selectedFolderId ? 'text-zinc-200 font-medium' : ''}`}
+          className={`hover:text-foreground cursor-pointer shrink-0 ${!selectedFolderId ? 'text-foreground font-medium' : ''}`}
         >
           Root
         </button>
         {breadcrumbs.map((folder) => (
           <React.Fragment key={folder.id}>
-            <span className="text-zinc-600">/</span>
+            <span className="text-muted-foreground/50">/</span>
             <button
               type="button"
               onClick={() => setSelectedFolderId(folder.id)}
-              className={`hover:text-zinc-200 truncate max-w-[110px] cursor-pointer ${
-                selectedFolderId === folder.id ? 'text-zinc-200 font-medium' : ''
+              className={`hover:text-foreground truncate max-w-[110px] cursor-pointer ${
+                selectedFolderId === folder.id ? 'text-foreground font-medium' : ''
               }`}
             >
               {folder.name}
@@ -519,58 +508,59 @@ export default function BookmarksPanel() {
 
       {/* Inline Create / Update Form */}
       {editor && (
-        <form onSubmit={handleSaveEditor} className="p-3 border-b border-[#252830] bg-[#16181c] space-y-2">
+        <form onSubmit={handleSaveEditor} className="p-3 border-b border-border bg-card space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {editor.mode === 'create-folder' && 'New Folder'}
               {editor.mode === 'edit-folder' && 'Update Folder'}
               {editor.mode === 'create-site' && 'Add Site'}
               {editor.mode === 'edit-site' && 'Update Site'}
             </span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => {
                 setEditor(null);
                 setErrorMsg('');
               }}
-              className="text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
             >
               Cancel
-            </button>
+            </Button>
           </div>
 
           {(editor.mode === 'create-site' || editor.mode === 'edit-site') && (
-            <div>
-              <label className="block text-[10.5px] text-zinc-500 mb-1">URL</label>
-              <input
+            <div className="space-y-1">
+              <Label>URL</Label>
+              <Input
                 ref={primaryInputRef}
                 type="text"
                 value={editor.url}
                 onChange={(e) => setEditor((prev) => ({ ...prev, url: e.target.value }))}
                 placeholder="https://example.com"
-                className="w-full h-7 rounded-[4px] bg-[#111214] border border-[#2c3038] focus:border-blue-500 px-2.5 text-[12px] text-zinc-100 placeholder-zinc-600 outline-none"
+                className="h-7 bg-background"
               />
             </div>
           )}
 
-          <div>
-            <label className="block text-[10.5px] text-zinc-500 mb-1">Name</label>
-            <input
+          <div className="space-y-1">
+            <Label>Name</Label>
+            <Input
               ref={editor.mode.includes('folder') ? primaryInputRef : undefined}
               type="text"
               value={editor.name}
               onChange={(e) => setEditor((prev) => ({ ...prev, name: e.target.value }))}
               placeholder={editor.mode.includes('folder') ? 'Folder name' : 'Display name (optional)'}
-              className="w-full h-7 rounded-[4px] bg-[#111214] border border-[#2c3038] focus:border-blue-500 px-2.5 text-[12px] text-zinc-100 placeholder-zinc-600 outline-none"
+              className="h-7 bg-background"
             />
           </div>
 
-          <div>
-            <label className="block text-[10.5px] text-zinc-500 mb-1">Folder</label>
+          <div className="space-y-1">
+            <Label>Folder</Label>
             <select
               value={editor.parentId || ''}
               onChange={(e) => setEditor((prev) => ({ ...prev, parentId: e.target.value || null }))}
-              className="w-full h-7 rounded-[4px] bg-[#111214] border border-[#2c3038] focus:border-blue-500 px-2 text-[12px] text-zinc-100 outline-none"
+              className="flex h-7 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="">Root</option>
               {folderPathOptions
@@ -586,22 +576,20 @@ export default function BookmarksPanel() {
           {errorMsg && <div className="text-[11px] text-red-400">{errorMsg}</div>}
 
           <div className="flex justify-end gap-1.5 pt-0.5">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setEditor(null);
                 setErrorMsg('');
               }}
-              className="h-7 px-3 rounded-[4px] border border-[#2c3038] bg-[#1b1d22] hover:bg-[#23262d] text-[11.5px] text-zinc-300 cursor-pointer"
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              className="h-7 px-3 rounded-[4px] bg-zinc-100 hover:bg-white text-zinc-950 text-[11.5px] font-semibold cursor-pointer"
-            >
+            </Button>
+            <Button type="submit" size="sm">
               Save
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -609,14 +597,14 @@ export default function BookmarksPanel() {
       {/* File Tree / Filter Results */}
       <main className="flex-1 min-h-0 overflow-y-auto custom-thin-scrollbar px-2 py-2 space-y-px">
         {items.length === 0 ? (
-          <div className="px-3 py-10 text-center text-[12px] text-zinc-500 leading-relaxed">
+          <div className="px-3 py-10 text-center text-[12px] text-muted-foreground leading-relaxed">
             No bookmarks saved yet.
             <br />
-            Use <span className="text-zinc-300">New Folder</span> or <span className="text-zinc-300">Add Site</span> above.
+            Use <span className="text-foreground">New Folder</span> or <span className="text-foreground">Add Site</span> above.
           </div>
         ) : filteredItems ? (
           filteredItems.length === 0 ? (
-            <div className="px-3 py-8 text-center text-[12px] text-zinc-500">
+            <div className="px-3 py-8 text-center text-[12px] text-muted-foreground">
               No matches for "{search}".
             </div>
           ) : (
@@ -624,11 +612,9 @@ export default function BookmarksPanel() {
               item.type === 'folder' ? (
                 <div
                   key={item.id}
-                  className="flex items-center gap-2 px-2 h-7 rounded-[4px] hover:bg-[#1a1c21]"
+                  className="flex items-center gap-2 px-2 h-7 rounded-md hover:bg-accent/60"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-3.5 h-3.5 text-zinc-400 shrink-0">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
-                  </svg>
+                  <Folder className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <button
                     type="button"
                     onClick={() => {
@@ -636,7 +622,7 @@ export default function BookmarksPanel() {
                       setSelectedFolderId(item.id);
                       expandFolder(item.id);
                     }}
-                    className="flex-1 min-w-0 text-left text-[12.5px] font-medium text-zinc-200 truncate cursor-pointer"
+                    className="flex-1 min-w-0 text-left text-[12.5px] font-medium truncate cursor-pointer"
                   >
                     {item.name}
                   </button>
@@ -644,7 +630,7 @@ export default function BookmarksPanel() {
               ) : (
                 <div
                   key={item.id}
-                  className="group flex items-center gap-2 px-2 h-7 rounded-[4px] hover:bg-[#1a1c21]"
+                  className="group flex items-center gap-2 px-2 h-7 rounded-md hover:bg-accent/60"
                 >
                   <a
                     href={item.url}
@@ -656,19 +642,19 @@ export default function BookmarksPanel() {
                     <div className="w-4 h-4 shrink-0 flex items-center justify-center">
                       <DockIcon title={item.name} href={item.url} className="w-3.5 h-3.5" />
                     </div>
-                    <span className="text-[12.5px] text-zinc-200 truncate">{item.name}</span>
-                    <span className="text-[10.5px] text-zinc-500 truncate ml-auto">{getHostname(item.url)}</span>
+                    <span className="text-[12.5px] truncate">{item.name}</span>
+                    <span className="text-[10.5px] text-muted-foreground truncate ml-auto">{getHostname(item.url)}</span>
                   </a>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => openEditItem(item)}
-                    className="p-1 rounded-[3px] text-zinc-400 hover:text-zinc-100 hover:bg-[#2a2e37] opacity-0 group-hover:opacity-100 cursor-pointer"
+                    className="h-6 w-6 opacity-0 group-hover:opacity-100"
                     title="Edit site"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3 h-3">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487Z" />
-                    </svg>
-                  </button>
+                    <Pencil className="w-3 h-3" />
+                  </Button>
                 </div>
               )
             )

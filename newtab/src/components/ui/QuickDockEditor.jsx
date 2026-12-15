@@ -7,6 +7,8 @@ import {
   suggestTitleFromUrl,
 } from '../../lib/dockLinks.js';
 import DockIcon from './DockIcon.jsx';
+import { Button } from './button.jsx';
+import { Input } from './input.jsx';
 
 function makeLinkId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -142,7 +144,7 @@ export default function QuickDockEditor({ listMaxHeightClass = 'max-h-[34vh]', s
           </div>
 
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input
+            <Input
               type="text"
               value={titleInput}
               onChange={(e) => {
@@ -150,9 +152,9 @@ export default function QuickDockEditor({ listMaxHeightClass = 'max-h-[34vh]', s
                 if (error) setError('');
               }}
               placeholder="Name (e.g. Reddit)"
-              className="bg-neutral-800/80 border border-white/15 rounded-lg px-3 py-2 text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/30"
+              className="h-9 bg-neutral-800/80 border-white/15"
             />
-            <input
+            <Input
               type="text"
               value={urlInput}
               onChange={(e) => {
@@ -160,13 +162,13 @@ export default function QuickDockEditor({ listMaxHeightClass = 'max-h-[34vh]', s
                 if (error) setError('');
               }}
               placeholder="URL (e.g. reddit.com)"
-              className="bg-neutral-800/80 border border-white/15 rounded-lg px-3 py-2 text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/30"
+              className="h-9 bg-neutral-800/80 border-white/15"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <input
+          <Input
             type="text"
             value={iconInput}
             onChange={(e) => {
@@ -174,24 +176,22 @@ export default function QuickDockEditor({ listMaxHeightClass = 'max-h-[34vh]', s
               if (error) setError('');
             }}
             placeholder="Logo (optional): leave blank for Auto, paste image URL, or si:reddit"
-            className="flex-1 min-w-0 bg-neutral-800/80 border border-white/15 rounded-lg px-3 py-2 text-[12px] text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/30"
+            className="h-9 flex-1 min-w-0 bg-neutral-800/80 border-white/15"
           />
           {iconInput && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => setIconInput('')}
-              className="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-white/75"
               title="Reset to automatic logo detection"
             >
               Auto
-            </button>
+            </Button>
           )}
-          <button
-            type="submit"
-            className="px-3.5 py-2 rounded-lg bg-white/90 hover:bg-white text-neutral-900 font-medium text-[12px] transition shrink-0"
-          >
+          <Button type="submit" size="sm" className="shrink-0">
             {editingId ? 'Save' : 'Add'}
-          </button>
+          </Button>
         </div>
 
         <p className="text-[11px] text-white/40 leading-relaxed">

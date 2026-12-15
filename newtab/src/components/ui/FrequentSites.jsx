@@ -1,4 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Card } from './card.jsx';
+import { Button } from './button.jsx';
 
 /* FrequentSites
    Displays a centered bar of frequently visited / top sites using chrome.topSites.
@@ -72,16 +75,19 @@ export default function FrequentSites({ limit = 20, visible = 6 }) {
       <div className="flex items-center gap-1.5 sm:gap-2">
         {/* Prev button */}
         {sites.length > visible && (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             onClick={goPrev}
             disabled={!canPrev}
-            className={`clove-surface pointer-events-auto w-8 h-12 md:w-[2.1rem] md:h-[3rem] rounded-xl flex items-center justify-center border bg-neutral-900/60 backdrop-blur-xl transition text-white/60 hover:text-white/90 hover:bg-neutral-800/70 active:scale-95 ${canPrev ? 'border-white/15 hover:border-white/30' : 'opacity-30 border-white/10 cursor-default'}`}
+            className={`clove-surface pointer-events-auto w-8 h-12 md:w-[2.1rem] md:h-[3rem] rounded-xl border bg-neutral-900/60 backdrop-blur-xl text-white/60 hover:text-white/90 hover:bg-neutral-800/70 ${canPrev ? 'border-white/15 hover:border-white/30' : 'opacity-30 border-white/10'}`}
             aria-label="Previous sites"
           >
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-          </button>
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
         )}
-        <div className="clove-surface flex items-stretch gap-1.5 px-1.5 sm:px-2 py-1 rounded-2xl bg-neutral-900/65 backdrop-blur-xl border border-white/15 shadow-[0_4px_24px_-6px_rgba(0,0,0,0.55)] pointer-events-auto">
+        <Card className="clove-surface flex flex-row items-stretch gap-1.5 px-1.5 sm:px-2 py-1 rounded-2xl bg-neutral-900/65 backdrop-blur-xl border-white/15 shadow-[0_4px_24px_-6px_rgba(0,0,0,0.55)] pointer-events-auto">
           {paged.map(site => {
             const d = domainFromUrl(site.url);
             const favicon = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(d)}`;
@@ -89,7 +95,7 @@ export default function FrequentSites({ limit = 20, visible = 6 }) {
               <button
                 key={site.url}
                 onClick={() => window.open(site.url, '_blank')}
-                className="group relative flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-xl hover:bg-white/10 active:scale-[0.96] transition select-none"
+                className="group relative flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-xl hover:bg-white/10 active:scale-[0.96] transition select-none cursor-pointer"
                 title={site.title || d}
               >
                 <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/10 flex items-center justify-center overflow-hidden mb-1 ring-1 ring-white/10 group-hover:ring-white/25 transition">
@@ -101,17 +107,20 @@ export default function FrequentSites({ limit = 20, visible = 6 }) {
               </button>
             );
           })}
-        </div>
+        </Card>
         {/* Next button */}
         {sites.length > visible && (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             onClick={goNext}
             disabled={!canNext}
-            className={`clove-surface pointer-events-auto w-8 h-12 md:w-[2.1rem] md:h-[3rem] rounded-xl flex items-center justify-center border bg-neutral-900/60 backdrop-blur-xl transition text-white/60 hover:text-white/90 hover:bg-neutral-800/70 active:scale-95 ${canNext ? 'border-white/15 hover:border-white/30' : 'opacity-30 border-white/10 cursor-default'}`}
+            className={`clove-surface pointer-events-auto w-8 h-12 md:w-[2.1rem] md:h-[3rem] rounded-xl border bg-neutral-900/60 backdrop-blur-xl text-white/60 hover:text-white/90 hover:bg-neutral-800/70 ${canNext ? 'border-white/15 hover:border-white/30' : 'opacity-30 border-white/10'}`}
             aria-label="Next sites"
           >
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-          </button>
+            <ChevronRight className="w-4 h-4" />
+          </Button>
         )}
       </div>
       {sites.length > visible && (

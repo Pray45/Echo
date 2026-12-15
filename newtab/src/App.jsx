@@ -1,4 +1,6 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import { Settings } from 'lucide-react';
+import { Button } from './components/ui/button.jsx';
 import PlanetScene from './components/PlanetScene.jsx';
 import CloveScene from './components/CloveScene.jsx';
 import OmenScene from './components/OmenScene.jsx';
@@ -97,10 +99,13 @@ function App() {
 
       {/* Account avatar top-right */}
       <div className="fixed top-4 right-4 z-[10000] flex items-center gap-3">
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => window.open('https://mail.google.com/', '_blank')}
           title="Gmail"
-          className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm transition overflow-hidden"
+          className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
         >
           <img
             src="https://www.gstatic.com/images/branding/product/1x/gmail_2020q4_48dp.png"
@@ -108,17 +113,17 @@ function App() {
             className="w-7 h-7 object-contain"
             loading="lazy"
           />
-        </button>
-        <button
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setShowSettings(true)}
           title="Extension Settings"
-          className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm transition overflow-hidden"
+          className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`w-6 h-6 ${isCloveTheme ? 'text-fuchsia-200' : isOmenTheme ? 'text-cyan-200' : 'text-white/85'}`}>
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 18.6a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 3.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8 3.6a1.65 1.65 0 0 0 1-1.51V2a2 2 0 1 1 4 0v.09c0 .67.39 1.27 1 1.51.61.24 1.31.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.4 8c.67 0 1.27.39 1.51 1H22a2 2 0 0 1 0 4h-.09c-.67 0-1.27.39-1.51 1Z" />
-          </svg>
-        </button>
+          <Settings className={`w-6 h-6 ${isCloveTheme ? 'text-fuchsia-200' : isOmenTheme ? 'text-cyan-200' : 'text-white/85'}`} />
+        </Button>
         <AccountAvatar isClove={isCloveTheme} isOmen={isOmenTheme} />
       </div>
 

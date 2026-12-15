@@ -1,4 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { Card } from './card.jsx';
+import { Button } from './button.jsx';
+import { Input } from './input.jsx';
+import { Textarea } from './textarea.jsx';
+import { Badge } from './badge.jsx';
+import { Label } from './label.jsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from './dialog.jsx';
 
 function getLocalDateString(date = new Date()) {
   const y = date.getFullYear();
@@ -326,7 +340,7 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
 
   return (
     <div className={`w-full ${className}`}>
-      <div className="clove-surface rounded-2xl bg-neutral-900/45 backdrop-blur-xl border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-3.5 space-y-2.5">
+      <Card className="clove-surface rounded-2xl bg-neutral-900/45 backdrop-blur-xl border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-3.5 space-y-2.5">
         {/* Card Header */}
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2">
@@ -345,8 +359,9 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
               Tasks
             </span>
             {items.length > 0 && (
-              <span
-                className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${
+              <Badge
+                variant="outline"
+                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                   isClove
                     ? 'bg-fuchsia-500/15 border-fuchsia-300/30 text-fuchsia-100'
                     : isOmen
@@ -355,23 +370,27 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
                 }`}
               >
                 {remainingCount} left
-              </span>
+              </Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
             {completedCount > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={clearCompleted}
-                className="text-[11px] text-white/45 hover:text-white/85 transition cursor-pointer"
+                className="text-[11px] text-white/45 hover:text-white/85"
               >
                 Clear done
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="xs"
               onClick={openNewModal}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
+              className={`rounded-lg text-[11px] ${
                 isClove
                   ? 'bg-teal-400/15 hover:bg-teal-400/25 border-teal-300/30 text-teal-100'
                   : isOmen
@@ -380,31 +399,26 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
               }`}
               title="Add task with due date & notes"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7h14" />
-              </svg>
+              <Plus className="w-3 h-3" />
               <span>Details</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Inline Quick Add */}
         <form onSubmit={handleQuickAdd} className="flex items-center gap-2">
-          <input
+          <Input
             type="text"
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
             placeholder="Add a task… (Press Enter)"
             maxLength={160}
-            className="flex-1 min-w-0 bg-white/[0.06] focus:bg-white/[0.1] border border-white/10 focus:border-white/30 rounded-xl px-3 py-1.5 text-[12px] text-white placeholder:text-white/35 outline-none transition"
+            className="h-8 flex-1 min-w-0 bg-white/[0.06] focus:bg-white/[0.1] border-white/10 rounded-xl px-3 text-[12px] text-white placeholder:text-white/35"
           />
           {quickTitle.trim() && (
-            <button
-              type="submit"
-              className="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-neutral-900 text-[11px] font-semibold transition shrink-0 cursor-pointer"
-            >
+            <Button type="submit" size="sm" className="rounded-xl shrink-0">
               Add
-            </button>
+            </Button>
           )}
         </form>
 
@@ -532,189 +546,150 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
             )}
           </ul>
         )}
-      </div>
+      </Card>
 
       {/* Add / Edit Task Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-[12000] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={() => setModalOpen(false)} />
-          <div
-            className="relative w-full max-w-md rounded-2xl bg-neutral-900/90 backdrop-blur-2xl border border-white/15 shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)] p-6 text-white"
-            onKeyDown={onModalKey}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold tracking-wide">
-                {editingTodoId ? 'Edit Task' : 'New Task'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white"
-                aria-label="Close modal"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent
+          onKeyDown={onModalKey}
+          className="max-w-md rounded-2xl bg-neutral-900/90 backdrop-blur-2xl border-white/15 shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)] p-6 text-white"
+        >
+          <DialogHeader>
+            <DialogTitle className="text-sm font-semibold tracking-wide">
+              {editingTodoId ? 'Edit Task' : 'New Task'}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-3.5 text-[13px]">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider text-white/50">Title</Label>
+              <Input
+                autoFocus
+                value={formTitle}
+                onChange={(e) => setFormTitle(e.target.value)}
+                className="h-9 rounded-xl bg-neutral-800/80 border-white/15 text-white placeholder:text-white/35"
+                placeholder="What do you need to do?"
+                maxLength={160}
+              />
             </div>
 
-            <div className="space-y-3.5 text-[13px]">
-              <label className="block">
-                <span className="text-[11px] uppercase tracking-wider text-white/50">Title</span>
-                <input
-                  autoFocus
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-neutral-800/80 border border-white/15 focus:border-white/35 outline-none text-white placeholder-white/35 transition"
-                  placeholder="What do you need to do?"
-                  maxLength={160}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-[11px] uppercase tracking-wider text-white/50">Date</Label>
+                <Input
+                  type="date"
+                  value={formDate}
+                  onChange={(e) => setFormDate(e.target.value)}
+                  className="h-9 rounded-xl bg-neutral-800/80 border-white/15 text-[12px] text-white"
                 />
-              </label>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="text-[11px] uppercase tracking-wider text-white/50">Date</span>
-                  <input
-                    type="date"
-                    value={formDate}
-                    onChange={(e) => setFormDate(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 rounded-xl bg-neutral-800/80 border border-white/15 focus:border-white/35 outline-none text-[12px] text-white transition"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-[11px] uppercase tracking-wider text-white/50">Time</span>
-                  <input
-                    type="time"
-                    value={formTime}
-                    onChange={(e) => setFormTime(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 rounded-xl bg-neutral-800/80 border border-white/15 focus:border-white/35 outline-none text-[12px] text-white transition"
-                  />
-                </label>
               </div>
-
-              <label className="block">
-                <span className="text-[11px] uppercase tracking-wider text-white/50">Quick Due (optional)</span>
-                <input
-                  value={formDueText}
-                  onChange={(e) => setFormDueText(e.target.value)}
-                  onBlur={onDueTextBlur}
-                  placeholder="e.g. tomorrow 14:00, in 2 hours, 2026-12-20 09:30"
-                  className="mt-1 w-full px-3.5 py-2 rounded-xl bg-neutral-800/80 border border-white/15 focus:border-white/35 outline-none text-[12px] text-white placeholder-white/35 font-mono transition"
+              <div className="space-y-1.5">
+                <Label className="text-[11px] uppercase tracking-wider text-white/50">Time</Label>
+                <Input
+                  type="time"
+                  value={formTime}
+                  onChange={(e) => setFormTime(e.target.value)}
+                  className="h-9 rounded-xl bg-neutral-800/80 border-white/15 text-[12px] text-white"
                 />
-              </label>
-
-              <label className="block">
-                <span className="text-[11px] uppercase tracking-wider text-white/50">Notes (optional)</span>
-                <textarea
-                  value={formDesc}
-                  onChange={(e) => setFormDesc(e.target.value)}
-                  rows={3}
-                  className="mt-1 w-full resize-none px-3.5 py-2.5 rounded-xl bg-neutral-800/80 border border-white/15 focus:border-white/35 outline-none text-[12px] leading-relaxed text-white placeholder-white/35 transition"
-                  placeholder="Extra details, steps, links…"
-                  maxLength={600}
-                />
-              </label>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-white/40 mt-4 mb-4">
-              <span>Ctrl/⌘ + Enter to save</span>
-              <span>{formTitle.length}/160</span>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider text-white/50">Quick Due (optional)</Label>
+              <Input
+                value={formDueText}
+                onChange={(e) => setFormDueText(e.target.value)}
+                onBlur={onDueTextBlur}
+                placeholder="e.g. tomorrow 14:00, in 2 hours, 2026-12-20 09:30"
+                className="h-9 rounded-xl bg-neutral-800/80 border-white/15 text-[12px] text-white placeholder:text-white/35 font-mono"
+              />
             </div>
 
-            <div className="flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white/75 text-[12px] transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={!formTitle.trim()}
-                onClick={saveModalTodo}
-                className="px-4 py-2 rounded-xl bg-white/90 hover:bg-white text-neutral-900 text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
-              >
-                {editingTodoId ? 'Save Changes' : 'Add Task'}
-              </button>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider text-white/50">Notes (optional)</Label>
+              <Textarea
+                value={formDesc}
+                onChange={(e) => setFormDesc(e.target.value)}
+                rows={3}
+                className="resize-none rounded-xl bg-neutral-800/80 border-white/15 text-[12px] leading-relaxed text-white placeholder:text-white/35"
+                placeholder="Extra details, steps, links…"
+                maxLength={600}
+              />
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="flex items-center justify-between text-[11px] text-white/40">
+            <span>Ctrl/⌘ + Enter to save</span>
+            <span>{formTitle.length}/160</span>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="button" disabled={!formTitle.trim()} onClick={saveModalTodo}>
+              {editingTodoId ? 'Save Changes' : 'Add Task'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Task Details Modal */}
-      {detailsItem && (
-        <div className="fixed inset-0 z-[12050] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={() => setDetailsItem(null)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-neutral-900/90 backdrop-blur-2xl border border-white/15 shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)] p-6 text-white">
-            <div className="flex justify-between items-start gap-3 mb-4">
-              <h4 className="text-base font-semibold tracking-wide flex items-center gap-2.5">
-                <span
-                  className={`inline-flex w-6 h-6 rounded-full items-center justify-center text-[11px] shrink-0 ${
-                    detailsItem.done ? 'bg-emerald-500/30 text-emerald-200' : 'bg-white/10 text-white/75'
-                  }`}
+      <Dialog open={Boolean(detailsItem)} onOpenChange={(open) => { if (!open) setDetailsItem(null); }}>
+        <DialogContent className="max-w-md rounded-2xl bg-neutral-900/90 backdrop-blur-2xl border-white/15 shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)] p-6 text-white">
+          {detailsItem && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-base font-semibold tracking-wide flex items-center gap-2.5 pr-6">
+                  <span
+                    className={`inline-flex w-6 h-6 rounded-full items-center justify-center text-[11px] shrink-0 ${
+                      detailsItem.done ? 'bg-emerald-500/30 text-emerald-200' : 'bg-white/10 text-white/75'
+                    }`}
+                  >
+                    {detailsItem.done ? '✓' : '•'}
+                  </span>
+                  <span>{detailsItem.text}</span>
+                </DialogTitle>
+              </DialogHeader>
+
+              {detailsItem.due && (
+                <div className="text-[12px] flex items-center gap-2 text-white/75">
+                  <Badge variant="outline" className={`px-2.5 py-1 rounded-lg ${getDueBadgeStyle(detailsItem.due, detailsItem.done)}`}>
+                    Due {new Date(detailsItem.due).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                  </Badge>
+                </div>
+              )}
+
+              {detailsItem.desc?.trim() ? (
+                <div className="text-[13px] leading-relaxed whitespace-pre-wrap text-white/80 rounded-xl bg-white/[0.04] border border-white/10 p-3.5">
+                  {detailsItem.desc}
+                </div>
+              ) : (
+                <div className="text-[12px] italic text-white/35">No additional notes</div>
+              )}
+
+              <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => openEditModal(detailsItem)}>
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    toggleItem(detailsItem.id);
+                    setDetailsItem((prev) => (prev ? { ...prev, done: !prev.done } : prev));
+                  }}
                 >
-                  {detailsItem.done ? '✓' : '•'}
-                </span>
-                <span>{detailsItem.text}</span>
-              </h4>
-              <button
-                type="button"
-                onClick={() => setDetailsItem(null)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white"
-                aria-label="Close details"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {detailsItem.due && (
-              <div className="mb-4 text-[12px] flex items-center gap-2 text-white/75">
-                <span className={`px-2.5 py-1 rounded-lg border ${getDueBadgeStyle(detailsItem.due, detailsItem.done)}`}>
-                  Due {new Date(detailsItem.due).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
-                </span>
-              </div>
-            )}
-
-            {detailsItem.desc?.trim() ? (
-              <div className="mb-5 text-[13px] leading-relaxed whitespace-pre-wrap text-white/80 rounded-xl bg-white/[0.04] border border-white/10 p-3.5">
-                {detailsItem.desc}
-              </div>
-            ) : (
-              <div className="mb-5 text-[12px] italic text-white/35">No additional notes</div>
-            )}
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => openEditModal(detailsItem)}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white/85 text-[12px]"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  toggleItem(detailsItem.id);
-                  setDetailsItem((prev) => (prev ? { ...prev, done: !prev.done } : prev));
-                }}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white/85 text-[12px]"
-              >
-                {detailsItem.done ? 'Mark Incomplete' : 'Mark Complete'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailsItem(null)}
-                className="px-4 py-2 rounded-xl bg-white/90 hover:bg-white text-neutral-900 font-semibold text-[12px]"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                  {detailsItem.done ? 'Mark Incomplete' : 'Mark Complete'}
+                </Button>
+                <Button type="button" onClick={() => setDetailsItem(null)}>
+                  Close
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

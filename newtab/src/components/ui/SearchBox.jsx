@@ -1,4 +1,8 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { ArrowRight, Search, X } from 'lucide-react';
+import { Input } from './input.jsx';
+import { Button } from './button.jsx';
+import { Kbd } from './kbd.jsx';
 
 const SOURCE_LABELS = {
   tab: { label: 'Tab', cls: 'bg-sky-500/20 text-sky-200 border-sky-400/25' },
@@ -301,29 +305,17 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
               : 'bg-neutral-900/45 border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.3)] hover:bg-neutral-900/60 hover:border-white/30'
           }`}
         >
-          {/* Search icon */}
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={`shrink-0 transition-colors ${
+          <Search
+            className={`w-4 h-4 shrink-0 transition-colors ${
               isClove
                 ? focused ? 'text-teal-300' : 'text-fuchsia-300/80'
                 : isOmen
                 ? focused ? 'text-cyan-300' : 'text-indigo-300/85'
                 : focused ? 'text-white/85' : 'text-white/50'
             }`}
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
+          />
 
-          <input
+          <Input
             ref={inputRef}
             type="text"
             value={query}
@@ -339,41 +331,41 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
             onBlur={() => setFocused(false)}
             onKeyDown={onKey}
             placeholder="Search web, bookmarks, tabs, history…"
-            className="w-full bg-transparent border-0 outline-none text-[13px] text-white placeholder-white/45 tracking-wide"
+            className="h-auto p-0 bg-transparent border-0 shadow-none focus-visible:ring-0 text-[13px] text-white placeholder:text-white/45 tracking-wide"
           />
 
           {query ? (
             <div className="flex items-center gap-1 shrink-0">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => {
                   setQuery('');
                   setSuggestions([]);
                   inputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="p-1 rounded-lg text-white/45 hover:text-white hover:bg-white/10 transition"
+                className="text-white/45 hover:text-white hover:bg-white/10"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
-              <button
+                <X className="w-3.5 h-3.5" />
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="icon-xs"
                 onClick={searchGoogle}
                 aria-label="Search on Google"
                 title="Search on Google (Enter)"
-                className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition"
+                className="bg-white/15 hover:bg-white/25 text-white"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
-                </svg>
-              </button>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
             </div>
           ) : (
             !focused && (
-              <kbd
-                className={`hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-mono rounded-md shrink-0 border ${
+              <Kbd
+                className={`hidden sm:inline-flex shrink-0 ${
                   isClove
                     ? 'text-teal-200/85 bg-fuchsia-500/15 border-fuchsia-300/25'
                     : isOmen
@@ -382,7 +374,7 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
                 }`}
               >
                 /
-              </kbd>
+              </Kbd>
             )
           )}
         </div>

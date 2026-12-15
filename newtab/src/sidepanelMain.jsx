@@ -1,10 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import BookmarksPanel from './components/sidepanel/BookmarksPanel.jsx';
+import SidePanelApp from './components/sidepanel/SidePanelApp.jsx';
 import './output.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BookmarksPanel />
+    <SidePanelApp />
   </React.StrictMode>
 );

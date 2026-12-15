@@ -1,6 +1,22 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Settings } from 'lucide-react';
 import { DEFAULT_SETTINGS, useSettings } from '../../hooks/useSettings.js';
 import QuickDockEditor from './QuickDockEditor.jsx';
+import { Button } from './button.jsx';
+import { Input } from './input.jsx';
+import { Label } from './label.jsx';
+import { Badge } from './badge.jsx';
+import { Switch } from './switch.jsx';
+import { Separator } from './separator.jsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.jsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from './dialog.jsx';
 
 const TABS = [
   { id: 'appearance', label: 'Appearance' },
@@ -68,10 +84,7 @@ const OMEN_SPEEDS = [
 
 function ToggleRow({ label, description, checked, onChange }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={Boolean(checked)}
+    <div
       onClick={() => onChange(!checked)}
       className="w-full flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] px-4 py-3 text-left transition cursor-pointer"
     >
@@ -81,20 +94,13 @@ function ToggleRow({ label, description, checked, onChange }) {
           <div className="text-[11px] text-white/45 mt-0.5 leading-snug">{description}</div>
         )}
       </div>
-      <span
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
-          checked
-            ? 'bg-emerald-500/85 border-emerald-400/50'
-            : 'bg-white/15 border-white/15'
-        }`}
-      >
-        <span
-          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-            checked ? 'translate-x-4.5' : 'translate-x-0.5'
-          }`}
-        />
-      </span>
-    </button>
+      <Switch
+        checked={Boolean(checked)}
+        onCheckedChange={onChange}
+        onClick={(e) => e.stopPropagation()}
+        aria-label={label}
+      />
+    </div>
   );
 }
 
@@ -141,26 +147,9 @@ export default function ExtensionSettings({ onClose }) {
   const [activeTab, setActiveTab] = useState('appearance');
   const [confirmReset, setConfirmReset] = useState(false);
   const [backupMessage, setBackupMessage] = useState('');
-  const ref = useRef(null);
   const fileInputRef = useRef(null);
 
   const isChromeSync = typeof chrome !== 'undefined' && Boolean(chrome?.storage?.sync);
-
-  useEffect(() => {
-    const handlePointerDown = (e) => {
-      if (!ref.current || ref.current.contains(e.target)) return;
-      onClose?.();
-    };
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose?.();
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onClose]);
 
   const storageBytes = useMemo(() => {
     try {
@@ -213,72 +202,46 @@ export default function ExtensionSettings({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[12000] flex items-center justify-center p-4">
-      <div className="absolute inset-0 backdrop-blur-md bg-black/50" />
-      <div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Echo Settings"
-        className="clove-surface relative w-[760px] max-w-[95vw] h-[560px] max-h-[88vh] flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-neutral-900/90 backdrop-blur-2xl shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)]"
-      >
+    <Dialog open onOpenChange={(open) => { if (!open) onClose?.(); }}>
+      <DialogContent className="clove-surface w-[760px] max-w-[95vw] h-[560px] max-h-[88vh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl border-white/15 bg-neutral-900/90 backdrop-blur-2xl shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
+        <DialogHeader className="flex-row items-center justify-between px-5 py-4 border-b border-white/10 shrink-0 space-y-0">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white/85">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-4 h-4">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 18.6a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 3.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8 3.6a1.65 1.65 0 0 0 1-1.51V2a2 2 0 1 1 4 0v.09c0 .67.39 1.27 1 1.51.61.24 1.31.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.4 8c.67 0 1.27.39 1.51 1H22a2 2 0 0 1 0 4h-.09c-.67 0-1.27.39-1.51 1Z" />
-              </svg>
+              <Settings className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-white font-semibold tracking-wide text-sm">Echo Settings</h2>
-              <p className="text-[11px] text-white/45">Customize appearance, widgets, and quick dock</p>
+              <DialogTitle className="text-white font-semibold tracking-wide text-sm">Echo Settings</DialogTitle>
+              <DialogDescription className="text-[11px] text-white/45 mt-1">
+                Customize appearance, widgets, and quick dock
+              </DialogDescription>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/10 text-white/70 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30"
-            aria-label="Close settings"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-              <path d="M6 18 18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+        </DialogHeader>
 
         {/* Main Split Layout */}
-        <div className="flex-1 min-h-0 flex flex-col md:flex-row">
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="flex-1 min-h-0 flex flex-col md:flex-row"
+        >
           {/* Sidebar Navigation */}
-          <nav
-            aria-label="Settings sections"
-            className="flex md:flex-col gap-1 p-2.5 md:p-3 border-b md:border-b-0 md:border-r border-white/10 md:w-48 shrink-0 overflow-x-auto md:overflow-x-visible"
-          >
-            {TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium transition whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-white/15 text-white border border-white/15 shadow-sm'
-                      : 'text-white/60 hover:text-white hover:bg-white/[0.06] border border-transparent'
-                  }`}
-                >
-                  <TabIcon id={tab.id} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <TabsList className="flex md:flex-col h-auto justify-start items-stretch gap-1 p-2.5 md:p-3 rounded-none bg-transparent border-b md:border-b-0 md:border-r border-white/10 md:w-48 shrink-0 overflow-x-auto md:overflow-x-visible">
+            {TABS.map((tab) => (
+              <TabsTrigger
+                key={tab.id}
+                value={tab.id}
+                className="justify-start gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium whitespace-nowrap text-white/60 hover:text-white hover:bg-white/[0.06] border border-transparent data-[state=active]:bg-white/15 data-[state=active]:text-white data-[state=active]:border-white/15"
+              >
+                <TabIcon id={tab.id} />
+                <span>{tab.label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
           {/* Active Tab Content */}
-          <div className="flex-1 min-h-0 overflow-y-auto custom-thin-scrollbar p-5 space-y-6">
-            {activeTab === 'appearance' && (
-              <>
+          <div className="flex-1 min-h-0 overflow-y-auto custom-thin-scrollbar p-5">
+            <TabsContent value="appearance" className="m-0 space-y-6">
                 <section className="space-y-3">
                   <div>
                     <h3 className="text-xs font-medium uppercase tracking-wide text-white/75">Background Theme</h3>
@@ -326,15 +289,16 @@ export default function ExtensionSettings({ onClose }) {
                             <div className="flex items-center gap-2">
                               <span className="text-[13px] font-medium text-white/95">{theme.name}</span>
                               {theme.exclusive && (
-                                <span
-                                  className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
+                                <Badge
+                                  variant="outline"
+                                  className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0 rounded-full ${
                                     theme.isOmen
                                       ? 'bg-gradient-to-r from-indigo-500/30 to-cyan-500/25 border-cyan-300/35 text-cyan-100'
                                       : 'bg-gradient-to-r from-fuchsia-500/25 to-teal-400/25 border-fuchsia-300/35 text-fuchsia-100'
                                   }`}
                                 >
                                   Exclusive
-                                </span>
+                                </Badge>
                               )}
                             </div>
                             <div className="text-[11px] text-white/45 truncate">{theme.subtitle}</div>
@@ -399,25 +363,25 @@ export default function ExtensionSettings({ onClose }) {
                   <section className="rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-3">
                     <h3 className="text-xs font-medium uppercase tracking-wide text-white/75">Countdown Target</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[11px] text-white/60">Target Date & Time</span>
-                        <input
+                      <div className="flex flex-col gap-1.5">
+                        <Label>Target Date & Time</Label>
+                        <Input
                           type="datetime-local"
                           value={settings.countdownTarget || ''}
                           onChange={(e) => updateSetting('countdownTarget', e.target.value)}
-                          className="bg-neutral-800/90 border border-white/15 rounded-lg px-3 py-2 text-[12px] text-white focus:outline-none focus:ring-2 focus:ring-white/30"
+                          className="bg-neutral-800/90 border-white/15"
                         />
-                      </label>
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[11px] text-white/60">Label (optional)</span>
-                        <input
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label>Label (optional)</Label>
+                        <Input
                           type="text"
                           value={settings.countdownLabel || ''}
                           onChange={(e) => updateSetting('countdownLabel', e.target.value)}
                           placeholder="e.g. Launch Day"
-                          className="bg-neutral-800/90 border border-white/15 rounded-lg px-3 py-2 text-[12px] text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-white/30"
+                          className="bg-neutral-800/90 border-white/15"
                         />
-                      </label>
+                      </div>
                     </div>
                   </section>
                 )}
@@ -431,11 +395,9 @@ export default function ExtensionSettings({ onClose }) {
                     onChange={(val) => updateSetting('reduceAnimations', val)}
                   />
                 </section>
-              </>
-            )}
+            </TabsContent>
 
-            {activeTab === 'widgets' && (
-              <>
+            <TabsContent value="widgets" className="m-0 space-y-6">
                 <section className="space-y-2.5">
                   <h3 className="text-xs font-medium uppercase tracking-wide text-white/75">Clock Display</h3>
                   <ToggleRow
@@ -493,15 +455,13 @@ export default function ExtensionSettings({ onClose }) {
                     />
                   )}
                 </section>
-              </>
-            )}
+            </TabsContent>
 
-            {activeTab === 'dock' && (
+            <TabsContent value="dock" className="m-0">
               <QuickDockEditor listMaxHeightClass="max-h-[220px]" showResetInline />
-            )}
+            </TabsContent>
 
-            {activeTab === 'backup' && (
-              <>
+            <TabsContent value="backup" className="m-0 space-y-6">
                 <section className="space-y-3">
                   <div>
                     <h3 className="text-xs font-medium uppercase tracking-wide text-white/75">Export & Import</h3>
@@ -510,20 +470,12 @@ export default function ExtensionSettings({ onClose }) {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleExport}
-                      className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 text-[12px] font-medium border border-white/10 transition cursor-pointer"
-                    >
+                    <Button type="button" variant="secondary" onClick={handleExport}>
                       Export Settings JSON
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 text-[12px] font-medium border border-white/10 transition cursor-pointer"
-                    >
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()}>
                       Import Settings JSON
-                    </button>
+                    </Button>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -544,6 +496,7 @@ export default function ExtensionSettings({ onClose }) {
                       {isChromeSync ? 'chrome.storage.sync' : 'localStorage (local fallback)'}
                     </span>
                   </div>
+                  <Separator className="my-1 bg-white/10" />
                   <div className="flex items-center justify-between text-[12px]">
                     <span className="text-white/70">Payload Size</span>
                     <span className="text-white/60 font-mono">
@@ -560,52 +513,39 @@ export default function ExtensionSettings({ onClose }) {
                     </p>
                   </div>
                   {!confirmReset ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="destructive"
                       onClick={() => setConfirmReset(true)}
-                      className="px-3.5 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-500/35 text-[12px] font-medium transition cursor-pointer"
                     >
                       Reset All Settings
-                    </button>
+                    </Button>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleConfirmReset}
-                        className="px-3.5 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-[12px] font-medium transition cursor-pointer"
-                      >
+                      <Button type="button" variant="destructive" onClick={handleConfirmReset}>
                         Confirm Reset
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmReset(false)}
-                        className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white/80 text-[12px] transition cursor-pointer"
-                      >
+                      </Button>
+                      <Button type="button" variant="secondary" onClick={() => setConfirmReset(false)}>
                         Cancel
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </section>
-              </>
-            )}
+            </TabsContent>
           </div>
-        </div>
+        </Tabs>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-white/10 flex justify-between items-center text-[11px] text-white/45 shrink-0">
+        <DialogFooter className="px-5 py-3 border-t border-white/10 justify-between items-center text-[11px] text-white/45 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400/80" />
             <span>Changes saved automatically</span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-medium text-[12px] transition cursor-pointer"
-          >
+          <Button type="button" variant="secondary" onClick={onClose}>
             Done
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

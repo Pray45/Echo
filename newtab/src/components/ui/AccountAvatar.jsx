@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Pencil } from 'lucide-react';
 import { useSettings } from '../../hooks/useSettings.js';
+import { Card } from './card.jsx';
+import { Button } from './button.jsx';
+import { Input } from './input.jsx';
+import { Separator } from './separator.jsx';
 
 const GOOGLE_QUICK_APPS = [
   {
@@ -129,23 +134,26 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
   return (
     <div ref={ref} className="relative">
       {/* Top-right trigger button */}
-      <button
+      {/* Trigger Button */}
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         onClick={() => setOpen((o) => !o)}
         aria-label="Open profile menu"
         aria-expanded={open}
         title={email || displayName}
-        className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm transition overflow-hidden cursor-pointer"
+        className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 shadow-sm overflow-hidden"
       >
         <AvatarGraphic letter={letter} sizeClass="w-5 h-5" textClass="text-sm" />
-      </button>
+      </Button>
 
       {/* Profile Popover Card */}
       {open && (
-        <div
+        <Card
           role="dialog"
           aria-label="Profile menu"
-          className="clove-surface absolute right-0 mt-3 w-80 rounded-2xl overflow-hidden bg-neutral-900/90 backdrop-blur-2xl border border-white/15 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.8)]"
+          className="clove-surface absolute right-0 mt-3 w-80 rounded-2xl overflow-hidden bg-neutral-900/90 backdrop-blur-2xl border-white/15 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.8)]"
         >
           {/* Header Banner */}
           <div
@@ -176,35 +184,32 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
                     <span className="text-[14px] font-semibold text-white truncate">
                       {displayName}
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={startEditName}
                       title="Edit display name"
                       aria-label="Edit display name"
-                      className="p-1 rounded-md text-white/45 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer"
+                      className="text-white/45 hover:text-white hover:bg-white/10 shrink-0"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487Z" />
-                      </svg>
-                    </button>
+                      <Pencil className="w-3 h-3" />
+                    </Button>
                   </div>
                 ) : (
                   <form onSubmit={saveName} className="flex items-center gap-1">
-                    <input
+                    <Input
                       autoFocus
                       type="text"
                       value={nameDraft}
                       onChange={(e) => setNameDraft(e.target.value)}
                       placeholder="Your name"
                       maxLength={40}
-                      className="w-full min-w-0 bg-neutral-800/90 border border-white/25 rounded-lg px-2 py-1 text-[12px] text-white outline-none"
+                      className="h-7 bg-neutral-800/90 border-white/25 text-[12px]"
                     />
-                    <button
-                      type="submit"
-                      className="px-2 py-1 rounded-lg bg-white/85 hover:bg-white text-neutral-900 text-[11px] font-semibold shrink-0 cursor-pointer"
-                    >
+                    <Button type="submit" size="xs" className="shrink-0">
                       Save
-                    </button>
+                    </Button>
                   </form>
                 )}
 
@@ -240,7 +245,8 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
             </div>
 
             {/* Account Actions */}
-            <div className="space-y-1 border-t border-white/10 pt-2.5">
+            <Separator className="bg-white/10" />
+            <div className="space-y-1 pt-0.5">
               <AccountRow
                 label="Manage Google Account"
                 onClick={() => window.open('https://myaccount.google.com/', '_blank')}
@@ -251,7 +257,7 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
               />
             </div>
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );
@@ -259,15 +265,14 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
 
 function AccountRow({ label, onClick }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
-      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.08] text-white/80 hover:text-white text-[12px] flex items-center justify-between transition cursor-pointer"
+      className="w-full justify-between px-2.5 py-2 h-auto rounded-xl hover:bg-white/[0.08] text-white/80 hover:text-white text-[12px]"
     >
       <span>{label}</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-white/40">
-        <path d="M7 17 17 7M8 7h9v9" />
-      </svg>
-    </button>
+      <ArrowUpRight className="w-3.5 h-3.5 text-white/40" />
+    </Button>
   );
 }

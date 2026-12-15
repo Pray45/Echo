@@ -2,7 +2,7 @@
 
 ## Project Overview
 - **Purpose:** Echo is a Manifest V3 Chrome Extension providing a custom New Tab dashboard (3D planetary/countdown themes, clock, search, to-do list, frequent sites, calendar, quotes, floating dock, settings), a Chrome Side Panel, and a background service worker for side-panel toggling and 30-minute TTS time announcements.
-- **Tech Stack:** Manifest V3 Chrome Extension APIs, React 19, Vite 7, Tailwind CSS v4 (`@tailwindcss/cli`), Three.js, Motion (`motion/react`), `@tabler/icons-react`, `@fontsource/space-grotesk`, `@fontsource/jetbrains-mono`, `@fontsource/oxanium`, `@fontsource/chakra-petch`, `@fontsource/rajdhani`, `clsx`, `tailwind-merge`.
+- **Tech Stack:** Manifest V3 Chrome Extension APIs, React 19, Vite 7, Tailwind CSS v4 (`@tailwindcss/cli`), shadcn/ui (Radix UI primitives + `class-variance-authority` + `lucide-react`), Three.js, Motion (`motion/react`), `@tabler/icons-react`, `@fontsource/space-grotesk`, `@fontsource/jetbrains-mono`, `@fontsource/oxanium`, `@fontsource/chakra-petch`, `@fontsource/rajdhani`, `clsx`, `tailwind-merge`.
 
 ## Directory Map
 - `manifest.json` — Extension manifest (MV3): declares permissions (`sidePanel`, `tts`, `scripting`, `alarms`, `history`, `bookmarks`, `topSites`, `identity`, `tabs`, `sessions`, `storage`), Google OAuth2 config, `background.js` service worker, `commands._execute_action` (`Alt+X`), `sidepanel/sidepanel.html`, and `newtab/newtab.html` override.
@@ -11,6 +11,7 @@
 - `newtab/` — React + Vite + Tailwind app for the custom New Tab page and Side Panel:
   - `newtab/newtab.html` — New Tab HTML shell loading `./dist/newtab.css` and `./dist/newtab.js`.
   - `newtab/package.json` — Scripts and dependencies for the New Tab & Side Panel app.
+  - `newtab/components.json` — shadcn/ui configuration (`new-york` style, JS/JSX, `src/input.css`, `src/components/ui`).
   - `newtab/vite.config.js` — Vite config (`cssCodeSplit: false`) outputting `dist/newtab.js`, `dist/sidepanel.js`, shared chunks, and unified `dist/newtab.css` from `src/main.jsx` and `src/sidepanelMain.jsx`.
   - `newtab/.gitignore` — Ignores `node_modules/`, `dist/`, `output.css`, etc.
   - `newtab/lib/utils.js` — Exports `cn(...)` (`clsx` + `tailwind-merge`).
@@ -24,15 +25,18 @@
   - `newtab/src/App.jsx` — Root dashboard layout, theme switching, responsive frequent sites count, dynamic Quick Dock items from settings, settings/dock modals, and loading overlay.
   - `newtab/src/hooks/useSettings.js` — Settings state (`DEFAULT_SETTINGS`: `planetTheme`, `cloveSpeed`, `omenSpeed`, `profileName`, `showQuote`, `showCalendar`, `showFrequentSites`, `showTodo`, `showDock`, `showDockEditButton`, `clock24h`, `clockSeconds`, `countdownTarget`, `countdownLabel`, `reduceAnimations`, `dockLinks`) backed by `chrome.storage.sync` with `localStorage` fallback and same-tab custom event sync (`echo:settings-updated`).
   - `newtab/src/hooks/useBookmarksVault.js` — Custom hierarchical bookmarks tree state (`createFolder`, `createSite`, `updateItem`, `deleteItem`, `toggleFolder`, `expandFolder`, `setAllExpanded`) persisted in `chrome.storage.local` (`echoBookmarkVault`) with `localStorage` fallback.
+  - `newtab/src/hooks/useSideNotes.js` — Side Panel notes state (`createNote`, `updateNote`, `deleteNote`, `togglePin`, sorted by pinned + `updatedAt`) persisted in `chrome.storage.local` (`echoSideNotes`) with `localStorage` fallback.
   - `newtab/src/components/PlanetScene.jsx` — Three.js 3D planet scene (`mars`, `moon`, `earth`) with texture loading and fallback colors.
   - `newtab/src/components/VideoLoopScene.jsx` — Shared seamless dual-`<video>` crossfade loop scene (`src`, `loopStartSec`, `speed`, `reduceAnimations`, `onLoadingChange`, `bgColor`, `leftScrim`, `vignette`) with `onSeeked` reveal and `onEnded` fallback.
   - `newtab/src/components/CloveScene.jsx` — Exclusive Clove video wrapper around `VideoLoopScene` (`assets/clove/clove_bg.mp4`, `loopStartSec={2.25}`, magenta/teal vignette).
   - `newtab/src/components/OmenScene.jsx` — Exclusive Omen video wrapper around `VideoLoopScene` (`assets/omen/omen_bg.mp4`, `loopStartSec={0}`, shadow indigo/cyan vignette).
   - `newtab/src/components/CountdownBG.jsx` — Countdown theme component supporting configurable `targetDate` and `label` (defaults to next Jan 1).
   - `newtab/src/components/VoiceCommand.jsx` — Voice command component (not inspected in detail).
-  - `newtab/src/sidepanelMain.jsx` — Side Panel React entry point rendering `BookmarksPanel`.
-  - `newtab/src/components/sidepanel/BookmarksPanel.jsx` — Formal Chrome Side Panel bookmarks file-system explorer (nested folders, save/prefill active tab URL, rename/move, recursive folder delete, search filter, `Alt+X` close).
-  - `newtab/src/components/ui/` — UI widgets: `AccountAvatar.jsx`, `Clock.jsx`, `DailyQuote.jsx`, `DockIcon.jsx`, `ExtensionSettings.jsx` (tabbed settings studio), `floating-dock.jsx`, `FrequentSites.jsx`, `MiniCalendar.jsx`, `QuickDockEditor.jsx`, `QuickDockManager.jsx`, `SearchBox.jsx`, `TodoList.jsx`.
+  - `newtab/src/sidepanelMain.jsx` — Side Panel React entry point rendering `SidePanelApp`.
+  - `newtab/src/components/sidepanel/SidePanelApp.jsx` — Tabbed Side Panel shell (**Bookmarks** | **Notes**, remembered via `localStorage` key `echoSidepanelTab`) with `Alt+X` close handling.
+  - `newtab/src/components/sidepanel/BookmarksPanel.jsx` — Formal Chrome Side Panel bookmarks file-system explorer (nested folders, save/prefill active tab URL, rename/move, recursive folder delete, search filter).
+  - `newtab/src/components/sidepanel/NotesPanel.jsx` — Formal Chrome Side Panel note-taking workspace (search filter, collapsible note index, pin/unpin, title + full-height scratchpad editor, word/char count, copy, two-click delete).
+  - `newtab/src/components/ui/` — shadcn/ui primitives (`badge.jsx`, `button.jsx`, `card.jsx`, `dialog.jsx`, `input.jsx`, `kbd.jsx`, `label.jsx`, `separator.jsx`, `switch.jsx`, `tabs.jsx`, `textarea.jsx`) and UI widgets: `AccountAvatar.jsx`, `Clock.jsx`, `DailyQuote.jsx`, `DockIcon.jsx`, `ExtensionSettings.jsx` (tabbed settings studio), `floating-dock.jsx`, `FrequentSites.jsx`, `MiniCalendar.jsx`, `QuickDockEditor.jsx`, `QuickDockManager.jsx`, `SearchBox.jsx`, `TodoList.jsx`.
 
 ## Architecture and Data Flow
 - Chrome loads `newtab/newtab.html` via `chrome_url_overrides.newtab` (`./newtab/newtab.html`).
@@ -53,6 +57,13 @@
 - Extension settings persist in `chrome.storage.sync` under `extSettings` with `localStorage` fallback for non-extension preview.
 
 ## Recent Changes
+- Standardized UI components onto **shadcn/ui**:
+  - Installed `class-variance-authority`, `lucide-react`, `@radix-ui/react-tabs`, `@radix-ui/react-dialog`, `@radix-ui/react-switch`, `@radix-ui/react-label`, `@radix-ui/react-separator`, and `@radix-ui/react-slot`, added `newtab/components.json` and `:root` / `@theme inline` CSS tokens in `newtab/src/input.css`, and created 11 shadcn/ui primitives in `newtab/src/components/ui/` (`button.jsx`, `input.jsx`, `textarea.jsx`, `badge.jsx`, `card.jsx`, `tabs.jsx`, `dialog.jsx`, `switch.jsx`, `label.jsx`, `separator.jsx`, `kbd.jsx`).
+  - Migrated Side Panel (`SidePanelApp.jsx`, `BookmarksPanel.jsx`, `NotesPanel.jsx`) and New Tab components (`App.jsx`, `ExtensionSettings.jsx`, `QuickDockManager.jsx`, `QuickDockEditor.jsx`, `SearchBox.jsx`, `TodoList.jsx`, `DailyQuote.jsx`, `MiniCalendar.jsx`, `AccountAvatar.jsx`, `FrequentSites.jsx`) to consume these shadcn/ui primitives and `lucide-react` icons.
+- Added **Notes** workspace to Chrome's Side Panel (`SidePanelApp.jsx`, `NotesPanel.jsx`, `useSideNotes.js`):
+  - Created `useSideNotes.js` (`chrome.storage.local` key `echoSideNotes` with `localStorage` fallback) supporting creating, editing, pinning, sorting, and deleting notes.
+  - Created `NotesPanel.jsx` with a formal dark workspace: note filter, collapsible note index, auto-saved title & full-height editor, word/character count, pin toggle, copy-to-clipboard, and two-click delete confirmation.
+  - Created `SidePanelApp.jsx` with a unified **Bookmarks** | **Notes** tab switcher (`echoSidepanelTab`) and `Alt+X` close handler, updating `sidepanelMain.jsx` and `BookmarksPanel.jsx` (`embedded` prop).
 - Moved custom **Bookmarks** file system into Chrome's native **Side Panel** (`Alt+X`) with a formal utilitarian UI:
   - Removed the New Tab slide-out `BookmarksSidebar.jsx` and top-right bookmark button from `App.jsx`.
   - Created `newtab/src/components/sidepanel/BookmarksPanel.jsx` and `newtab/src/sidepanelMain.jsx`, updated `sidepanel/sidepanel.html` and `newtab/vite.config.js` (dual-entry build with unified `dist/newtab.css`), featuring a compact neutral dark file-tree UI (`#111214`), path breadcrumbs, active-tab URL/title prefill on **Add Site**, folder/site rename & move, recursive folder delete confirmation, and `Alt+X` close inside the panel.

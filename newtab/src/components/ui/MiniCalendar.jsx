@@ -1,4 +1,7 @@
 import React, { useState, useMemo } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
+import { Card } from './card.jsx';
+import { Button } from './button.jsx';
 
 // A compact monthly calendar for the bottom-left corner.
 // Features:
@@ -54,43 +57,48 @@ export default function MiniCalendar({ onDateSelect, isClove = false, isOmen = f
 
   return (
     <div className="fixed bottom-3 left-3 z-[9999] select-none">
-      <div className={`clove-surface relative bg-neutral-900/55 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_6px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden text-white/90 text-[11px] transition-all duration-300 ${collapsed ? 'w-52' : 'w-64'}`}>
+      <Card className={`clove-surface relative bg-neutral-900/55 backdrop-blur-2xl border-white/15 rounded-2xl shadow-[0_6px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden text-white/90 text-[11px] transition-all duration-300 ${collapsed ? 'w-52' : 'w-64'}`}>
         {/* Header */}
         <div className="flex items-center justify-between gap-1 px-2.5 pt-2 pb-1.5 border-b border-white/10">
           {!collapsed && (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               aria-label="Previous month"
               onClick={() => addMonths(-1)}
-              className="p-1 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+              className="hover:bg-white/10 text-white/80"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-            </button>
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </Button>
           )}
           <div className="font-medium tracking-wide text-white/95 text-[11px] truncate flex-1 text-center">
             {monthLabel}
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
             {!collapsed && (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
                 aria-label="Next month"
                 onClick={() => addMonths(1)}
-                className="p-1 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+                className="hover:bg-white/10 text-white/80"
               >
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-              </button>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Button>
             )}
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => setCollapsed(c => !c)}
               aria-label={collapsed ? 'Expand calendar' : 'Collapse calendar'}
               title={collapsed ? 'Expand calendar' : 'Collapse calendar'}
-              className="p-1 rounded-lg hover:bg-white/10 text-white/60 hover:text-white/90 transition"
+              className="hover:bg-white/10 text-white/60 hover:text-white/90"
             >
-              {collapsed ? (
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-              )}
-            </button>
+              {collapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </Button>
           </div>
         </div>
         {!collapsed && (
@@ -174,7 +182,7 @@ export default function MiniCalendar({ onDateSelect, isClove = false, isOmen = f
             </div>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

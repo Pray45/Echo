@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react';
 // - Allows selecting a date (stored locally in component state)
 // - Accessible grid with ARIA roles
 // - Theming matches existing glass panels
-export default function MiniCalendar({ onDateSelect }) {
+export default function MiniCalendar({ onDateSelect, isClove = false, isOmen = false }) {
   const today = new Date();
   const [monthDate, setMonthDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState(null);
@@ -54,36 +54,44 @@ export default function MiniCalendar({ onDateSelect }) {
 
   return (
     <div className="fixed bottom-3 left-3 z-[9999] select-none">
-      <div className={`relative bg-white/7 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_6px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden text-white/90 text-[11px] transition-all duration-300 ${collapsed ? 'w-48' : 'w-64'}`}>
-        {/* Collapse / expand button */}
-        <button
-          onClick={() => setCollapsed(c => !c)}
-          aria-label={collapsed ? 'Expand calendar' : 'Collapse calendar'}
-          className="absolute top-1.5 right-1.5 p-1 rounded-lg hover:bg-white/10 text-white/60 hover:text-white/90 transition"
-        >
-          {collapsed ? (
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
-          )}
-        </button>
+      <div className={`clove-surface relative bg-neutral-900/55 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_6px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden text-white/90 text-[11px] transition-all duration-300 ${collapsed ? 'w-52' : 'w-64'}`}>
         {/* Header */}
-        <div className="flex items-center justify-between px-2.5 pt-2 pb-1.5 border-b border-white/10">
-          <button
-            aria-label="Previous month"
-            onClick={() => addMonths(-1)}
-            className="p-1 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
-          >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-          </button>
-          <div className="font-medium tracking-wide text-white/95 text-[11px] truncate">{monthLabel}</div>
-          <button
-            aria-label="Next month"
-            onClick={() => addMonths(1)}
-            className="p-1 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
-          >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-          </button>
+        <div className="flex items-center justify-between gap-1 px-2.5 pt-2 pb-1.5 border-b border-white/10">
+          {!collapsed && (
+            <button
+              aria-label="Previous month"
+              onClick={() => addMonths(-1)}
+              className="p-1 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+            >
+              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+          )}
+          <div className="font-medium tracking-wide text-white/95 text-[11px] truncate flex-1 text-center">
+            {monthLabel}
+          </div>
+          <div className="flex items-center gap-0.5 shrink-0">
+            {!collapsed && (
+              <button
+                aria-label="Next month"
+                onClick={() => addMonths(1)}
+                className="p-1 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+              >
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+              </button>
+            )}
+            <button
+              onClick={() => setCollapsed(c => !c)}
+              aria-label={collapsed ? 'Expand calendar' : 'Collapse calendar'}
+              title={collapsed ? 'Expand calendar' : 'Collapse calendar'}
+              className="p-1 rounded-lg hover:bg-white/10 text-white/60 hover:text-white/90 transition"
+            >
+              {collapsed ? (
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              )}
+            </button>
+          </div>
         </div>
         {!collapsed && (
           <>
@@ -107,9 +115,17 @@ export default function MiniCalendar({ onDateSelect }) {
                       style += ' hover:bg-white/10';
                     }
                     if (isSelected) {
-                      style += ' bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 shadow-inner';
+                      style += isClove
+                        ? ' bg-teal-400/25 border border-teal-300/55 text-teal-100 shadow-inner'
+                        : isOmen
+                        ? ' bg-cyan-400/25 border border-cyan-300/55 text-cyan-100 shadow-inner'
+                        : ' bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 shadow-inner';
                     } else if (isToday) {
-                      style += ' bg-white/15 border border-white/25 text-white';
+                      style += isClove
+                        ? ' bg-fuchsia-500/25 border border-fuchsia-300/45 text-fuchsia-100'
+                        : isOmen
+                        ? ' bg-indigo-500/25 border border-indigo-300/45 text-indigo-100'
+                        : ' bg-white/15 border border-white/25 text-white';
                     } else {
                       style += ' border border-white/10';
                     }

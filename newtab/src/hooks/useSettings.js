@@ -1,4 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
+import { DEFAULT_DOCK_LINKS } from '../lib/dockLinks.js';
+
+const SETTINGS_EVENT = 'echo:settings-updated';
+
+export const DEFAULT_SETTINGS = {
+  planetTheme: 'mars',    // mars | moon | earth | countdown | clove | omen
+  cloveSpeed: 0.5,
+  omenSpeed: 1,
+  profileName: '',
+  showQuote: true,
+  showCalendar: true,
+  showFrequentSites: true,
+  showTodo: true,
+  showDock: true,
+  showDockEditButton: true,
+  clock24h: false,
+  clockSeconds: false,
+  countdownTarget: '',
+  countdownLabel: '',
+  reduceAnimations: false,
+  dockLinks: DEFAULT_DOCK_LINKS,
+};
 
 /**
  * Custom hook for managing extension settings
@@ -6,12 +28,7 @@ import { useState, useEffect, useCallback } from 'react';
  * Persists settings in chrome.storage.sync with localStorage fallback
  */
 export function useSettings() {
-  const [settings, setSettings] = useState({
-    planetTheme: 'mars',    // mars | moon | earth | countdown
-    showQuote: true,
-    showCalendar: true,
-    reduceAnimations: false,
-  });
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   
   const [loaded, setLoaded] = useState(false);
 
@@ -21,7 +38,7 @@ export function useSettings() {
     
     const loadSettings = async () => {
       try {
-        if (chrome?.storage?.sync) {
+        if (typeof chrome !== 'undefined' && chrome?.storage?.sync) {
           chrome.storage.sync.get(['extSettings'], (res) => {
             if (!active) return;
             if (res?.extSettings) {
@@ -54,11 +71,12 @@ export function useSettings() {
     const saveSettings = async () => {
       try {
         const toSave = { ...settings };
-        if (chrome?.storage?.sync) {
+        if (typeof chrome !== 'undefined' && chrome?.storage?.sync) {
           chrome.storage.sync.set({ extSettings: toSave });
         } else {
           localStorage.setItem('extSettings', JSON.stringify(toSave));
         }
+        window.dispatchEvent(new CustomEvent(SETTINGS_EVENT, { detail: toSave }));
       } catch (e) {
         console.warn('Settings save failed', e);
       }
@@ -67,9 +85,22 @@ export function useSettings() {
     saveSettings();
   }, [settings, loaded]);
 
-  // Listen for storage changes from other tabs/instances
+  // Listen for storage changes from other tabs/instances and same-tab hooks
   useEffect(() => {
-    if (!chrome?.storage?.onChanged) return;
+    const handleLocalSync = (e) => {
+      if (e?.detail) {
+        setSettings(prevSettings => {
+          const next = { ...prevSettings, ...e.detail };
+          if (JSON.stringify(prevSettings) === JSON.stringify(next)) return prevSettings;
+          return next;
+        });
+      }
+    };
+    window.addEventListener(SETTINGS_EVENT, handleLocalSync);
+
+    if (typeof chrome === 'undefined' || !chrome?.storage?.onChanged) {
+      return () => window.removeEventListener(SETTINGS_EVENT, handleLocalSync);
+    }
 
     const handleStorageChange = (changes) => {
       if (changes.extSettings?.newValue) {
@@ -78,7 +109,10 @@ export function useSettings() {
     };
 
     chrome.storage.onChanged.addListener(handleStorageChange);
-    return () => chrome.storage.onChanged.removeListener(handleStorageChange);
+    return () => {
+      window.removeEventListener(SETTINGS_EVENT, handleLocalSync);
+      chrome.storage.onChanged.removeListener(handleStorageChange);
+    };
   }, []);
 
   // Update a specific setting
@@ -93,13 +127,7 @@ export function useSettings() {
 
   // Reset all settings to defaults
   const resetSettings = useCallback(() => {
-    const defaultSettings = {
-      planetTheme: 'mars', // or 'countdown' for default countdown
-      showQuote: true,
-      showCalendar: true,
-      reduceAnimations: false,
-    };
-    setSettings(defaultSettings);
+    setSettings(DEFAULT_SETTINGS);
   }, []);
 
   return {

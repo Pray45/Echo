@@ -1,15 +1,21 @@
 import React, { useEffect, useState, useRef } from 'react';
 
-// Countdown target date: December 12, 2025, 00:00:00.000
-const TARGET_DATE = new Date('2025-12-12T00:00:00.000Z');
+function resolveTargetTimestamp(targetDate) {
+  if (targetDate) {
+    const parsed = new Date(targetDate).getTime();
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  const now = new Date();
+  return new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0, 0).getTime();
+}
 
 function pad(n, len = 2) {
   return n.toString().padStart(len, '0');
 }
 
-function getTimeLeft() {
-  const now = new Date();
-  let diff = TARGET_DATE - now;
+function getTimeLeft(targetMs) {
+  const now = Date.now();
+  let diff = targetMs - now;
   if (diff < 0) diff = 0;
   const ms = diff % 1000;
   diff = Math.floor(diff / 1000);
@@ -22,15 +28,16 @@ function getTimeLeft() {
   return { d, h, m, s, ms };
 }
 
-export default function CountdownBG({ hideLabel }) {
-  const [time, setTime] = useState(getTimeLeft());
+export default function CountdownBG({ hideLabel, targetDate, label }) {
+  const targetMs = resolveTargetTimestamp(targetDate);
+  const [time, setTime] = useState(() => getTimeLeft(targetMs));
   const raf = useRef();
 
   useEffect(() => {
     let running = true;
     function update() {
       if (!running) return;
-      setTime(getTimeLeft());
+      setTime(getTimeLeft(targetMs));
       raf.current = requestAnimationFrame(update);
     }
     raf.current = requestAnimationFrame(update);
@@ -38,13 +45,18 @@ export default function CountdownBG({ hideLabel }) {
       running = false;
       if (raf.current) cancelAnimationFrame(raf.current);
     };
-  }, []);
+  }, [targetMs]);
 
   return (
     <div
-      className="flex flex-col items-center justify-center w-full select-none"
-      style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 'clamp(2.5rem, 8vw, 7rem)', letterSpacing: '0.05em', color: '#fff', userSelect: 'none', background: '#18181b' }}
+      className="font-countdown flex flex-col items-center justify-center w-full select-none"
+      style={{ fontWeight: 600, fontSize: 'clamp(2.5rem, 8vw, 7rem)', letterSpacing: '0.03em', color: '#fff', userSelect: 'none', background: '#18181b' }}
     >
+      {label && (
+        <div className="text-xs sm:text-sm uppercase tracking-[0.35em] text-white/55 font-sans font-medium mb-3">
+          {label}
+        </div>
+      )}
       <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         <span>{pad(time.d, 3)}</span>
         <span style={{ fontSize: '2.5rem', lineHeight: 1, display: 'flex', alignItems: 'center' }}>:</span>

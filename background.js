@@ -1,51 +1,23 @@
-const sidePanelState = new Map();
+// Let Chrome open the side panel directly when the extension icon or Alt+X (_execute_action) is triggered.
+// Avoids async `await` before `chrome.sidePanel.open()` which expires the MV3 user gesture.
+function configureSidePanel() {
+  if (!chrome?.sidePanel?.setPanelBehavior) return;
+  chrome.sidePanel
+    .setPanelBehavior({ openPanelOnActionClick: true })
+    .catch((error) => console.error('Failed to set side panel behavior:', error));
+}
 
-
-chrome.action.onClicked.addListener(async (tab) => {
-  try {
-
-    const tabId = tab.id;
-    const isCurrentlyEnabled = sidePanelState.get(tabId) || false;
-
-    if (isCurrentlyEnabled) {
-
-      await chrome.sidePanel.setOptions({
-        tabId: tabId,
-        enabled: false
-      });
-      
-      sidePanelState.set(tabId, false);
-
-      console.log('Side panel disabled for tab:', tabId);
-    } else {
-
-      await chrome.sidePanel.setOptions({
-        tabId: tabId,
-        path: 'sidepanel.html',
-        enabled: true
-      });
-      
-      await chrome.sidePanel.open({
-        tabId: tabId
-      });
-      
-      sidePanelState.set(tabId, true);
-
-      console.log('Side panel enabled and opened for tab:', tabId);
-    }
-  } catch (error) {
-
-    console.error('Error toggling side panel:', error);
-    
-  }
+chrome.runtime.onInstalled.addListener(() => {
+  configureSidePanel();
+  setupTimeAlarms();
 });
 
-
-// Clean up state when tabs are closed
-chrome.tabs.onRemoved.addListener((tabId) => {
-  sidePanelState.delete(tabId);
-  console.log('Cleaned up state for closed tab:', tabId);
+chrome.runtime.onStartup.addListener(() => {
+  configureSidePanel();
+  setupTimeAlarms();
 });
+
+configureSidePanel();
 
 
 

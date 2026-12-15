@@ -1,253 +1,255 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSettings } from '../../hooks/useSettings.js';
 
-/*
-  AccountAvatar attempts to display the current signed-in Chrome profile.
-  Note: MV3 doesn't expose email directly without OAuth; we approximate:
-   - Use chrome.identity.getProfileUserInfo for email (requires identity permission)
-   - Use chrome.identity.getProfileUserInfo for id (not stable across all contexts)
-   - Fallback to first letter of email or '?'
-*/
-export default function AccountAvatar() {
-  const [info, setInfo] = useState({ email: '', id: '', name: '', picture: '' });
+const GOOGLE_QUICK_APPS = [
+  {
+    label: 'Drive',
+    url: 'https://drive.google.com/',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+        <path d="M12 3 4.5 16h15L12 3Z" />
+        <path d="M4.5 16 7 20h10l2.5-4" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Calendar',
+    url: 'https://calendar.google.com/',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+        <path d="M8 2v4M16 2v4" />
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M3 10h18" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Docs',
+    url: 'https://docs.google.com/',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+        <path d="M14 2v6h6M8 13h8M8 17h6" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Photos',
+    url: 'https://photos.google.com/',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="9" cy="9" r="2" />
+        <path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L5 19" />
+      </svg>
+    ),
+  },
+];
+
+function AvatarGraphic({ letter, sizeClass = 'w-6 h-6', textClass = 'text-sm' }) {
+  if (letter) {
+    return <span className={`font-semibold text-white select-none ${textClass}`}>{letter}</span>;
+  }
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`${sizeClass} text-white/80`}
+    >
+      <circle cx="12" cy="8.5" r="4" />
+      <path d="M4 19.5c1.5-4 5-6 8-6s6.5 2 8 6" />
+    </svg>
+  );
+}
+
+export default function AccountAvatar({ isClove = false, isOmen = false }) {
+  const { settings, updateSetting } = useSettings();
+  const [email, setEmail] = useState('');
   const [open, setOpen] = useState(false);
-  const [authState, setAuthState] = useState('idle'); // idle | loading | error
-  const [authError, setAuthError] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
   const ref = useRef(null);
-  // Detect placeholder client id (cannot sign-in until replaced)
-  const manifest = chrome?.runtime?.getManifest?.();
-  const placeholderClient = !!manifest?.oauth2?.client_id && manifest.oauth2.client_id.startsWith('REPLACE_WITH_OAUTH_CLIENT_ID');
 
   useEffect(() => {
     let active = true;
-  const manifest = chrome?.runtime?.getManifest?.();
-  const clientId = manifest?.oauth2?.client_id || '';
-  const placeholder = clientId.startsWith('REPLACE_WITH_OAUTH_CLIENT_ID');
-    const basic = () => new Promise(res => {
-      if (chrome?.identity?.getProfileUserInfo) {
-        chrome.identity.getProfileUserInfo(u => res(u || {}));
-      } else res({});
-    });
-    const fetchProfile = async () => {
-      const base = await basic();
-      if (placeholder) { if (active) setInfo(prev => ({ ...prev, ...base })); return; }
-      if (!chrome?.identity?.getAuthToken) { if (active) setInfo(prev => ({ ...prev, ...base })); return; }
-      chrome.identity.getAuthToken({ interactive: false }, async (token) => {
-        if (chrome.runtime.lastError || !token) { if (active) setInfo(prev => ({ ...prev, ...base })); return; }
-        try {
-          const data = await fetchUserInfo(token);
-          if (active) setInfo(prev => ({ ...prev, ...base, ...data }));
-        } catch {
-          if (active) setInfo(prev => ({ ...prev, ...base }));
-        }
+    if (typeof chrome !== 'undefined' && chrome?.identity?.getProfileUserInfo) {
+      chrome.identity.getProfileUserInfo((u) => {
+        if (active && u?.email) setEmail(u.email);
       });
-    };
-    fetchProfile();
-    return () => { active = false; };
-  }, []);
-
-  const fetchUserInfo = async (token) => {
-    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } });
-    if (!resp.ok) throw new Error('Userinfo fetch failed');
-    const data = await resp.json();
-    return { email: data.email || '', name: data.name || '', picture: data.picture || '', id: data.sub || '' };
-  };
-
-  const signIn = () => {
-    if (!chrome?.identity?.getAuthToken) return;
-    const manifest = chrome?.runtime?.getManifest?.();
-    const clientId = manifest?.oauth2?.client_id || '';
-    if (clientId.startsWith('REPLACE_WITH_OAUTH_CLIENT_ID')) {
-      alert('Please configure a real OAuth Client ID in manifest.json before signing in.');
-      return;
     }
-    setAuthState('loading');
-    setAuthError('');
-    chrome.identity.getAuthToken({ interactive: true }, async (token) => {
-      if (chrome.runtime.lastError || !token) {
-        setAuthState('error');
-        setAuthError(chrome.runtime.lastError?.message || 'Sign-in failed');
-        setTimeout(() => setAuthState('idle'), 4000);
-        return;
-      }
-      try {
-        const data = await fetchUserInfo(token);
-        setInfo(prev => ({ ...prev, ...data }));
-        setAuthState('idle');
-      } catch (e) {
-        setAuthState('error');
-        setAuthError(e.message);
-        setTimeout(() => setAuthState('idle'), 4000);
-      }
-    });
-  };
-
-  const signOut = () => {
-    if (!chrome?.identity?.getAuthToken) return;
-    // Get existing token then revoke
-    chrome.identity.getAuthToken({ interactive: false }, (token) => {
-      if (token) {
-        // Revoke remotely (best effort)
-        fetch('https://accounts.google.com/o/oauth2/revoke?token=' + token).catch(() => {});
-        chrome.identity.removeCachedAuthToken({ token }, () => {
-          setInfo({ email: '', id: '', name: '', picture: '' });
-        });
-      } else {
-        setInfo({ email: '', id: '', name: '', picture: '' });
-      }
-    });
-  };
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
-    const handler = (e) => {
+    const handlePointerDown = (e) => {
       if (!ref.current || ref.current.contains(e.target)) return;
       setOpen(false);
+      setEditingName(false);
     };
-    document.addEventListener('pointerdown', handler);
-    return () => document.removeEventListener('pointerdown', handler);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        setEditingName(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
-  const letter = (info.name || info.email) ? (info.name || info.email).charAt(0).toUpperCase() : null;
+  const displayName = (settings.profileName || '').trim() || email || 'Echo Profile';
+  const letter = displayName !== 'Echo Profile'
+    ? displayName.charAt(0).toUpperCase()
+    : email
+    ? email.charAt(0).toUpperCase()
+    : null;
+
+  const startEditName = () => {
+    setNameDraft((settings.profileName || '').trim());
+    setEditingName(true);
+  };
+
+  const saveName = (e) => {
+    e.preventDefault();
+    updateSetting('profileName', nameDraft.trim());
+    setEditingName(false);
+  };
 
   return (
     <div ref={ref} className="relative">
+      {/* Top-right trigger button */}
       <button
-        onClick={() => setOpen(o => !o)}
-        className="w-11 h-11 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm transition overflow-hidden relative"
-        title={info.email || info.name || 'Account'}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label="Open profile menu"
+        aria-expanded={open}
+        title={email || displayName}
+        className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm transition overflow-hidden cursor-pointer"
       >
-        {info.picture ? (
-          <img src={info.picture} alt={info.name || 'avatar'} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-        ) : letter ? (
-          letter
-        ) : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-6 h-6 text-white/80"
-          >
-            <circle cx="12" cy="8.5" r="4" />
-            <path d="M4 19.5c1.5-4 5-6 8-6s6.5 2 8 6" />
-          </svg>
-        )}
-        {authState === 'loading' && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-[10px] tracking-wide">…</span>
-        )}
+        <AvatarGraphic letter={letter} sizeClass="w-5 h-5" textClass="text-sm" />
       </button>
+
+      {/* Profile Popover Card */}
       {open && (
-        <div className="absolute right-0 mt-3 w-80 rounded-2xl overflow-hidden bg-neutral-900/85 backdrop-blur-2xl border border-white/15 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.65)] animate-fadeIn">
-          <div className="p-4 flex items-center gap-3 border-b border-white/10">
-            <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-lg font-bold overflow-hidden ring-1 ring-white/10">
-              {info.picture ? (
-                <img src={info.picture} alt={info.name || 'avatar'} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-              ) : letter ? (
-                letter
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-7 h-7 text-white/80"
-                >
-                  <circle cx="12" cy="8.5" r="4" />
-                  <path d="M4 19.5c1.5-4 5-6 8-6s6.5 2 8 6" />
-                </svg>
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="text-white font-medium truncate">{info.name || info.email || 'Not Signed In'}</div>
-              <div className="text-white/50 text-xs truncate">{info.email || (authState === 'loading' ? 'Signing in…' : '—')}</div>
-              {info.id && <div className="text-white/25 text-[10px] truncate">ID: {info.id}</div>}
+        <div
+          role="dialog"
+          aria-label="Profile menu"
+          className="clove-surface absolute right-0 mt-3 w-80 rounded-2xl overflow-hidden bg-neutral-900/90 backdrop-blur-2xl border border-white/15 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.8)]"
+        >
+          {/* Header Banner */}
+          <div
+            className={`p-4 border-b border-white/10 ${
+              isClove
+                ? 'bg-gradient-to-br from-fuchsia-500/20 via-purple-900/15 to-teal-400/15'
+                : isOmen
+                ? 'bg-gradient-to-br from-indigo-500/25 via-slate-900/20 to-cyan-400/15'
+                : 'bg-gradient-to-br from-white/[0.08] to-transparent'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className={`w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center overflow-hidden shadow-inner ${
+                  isClove
+                    ? 'bg-gradient-to-br from-fuchsia-500/35 to-teal-400/25 border-fuchsia-300/35'
+                    : isOmen
+                    ? 'bg-gradient-to-br from-indigo-500/35 to-cyan-400/25 border-cyan-300/35'
+                    : 'bg-gradient-to-br from-white/20 to-white/5 border-white/15'
+                }`}
+              >
+                <AvatarGraphic letter={letter} sizeClass="w-6 h-6" textClass="text-lg" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                {!editingName ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[14px] font-semibold text-white truncate">
+                      {displayName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={startEditName}
+                      title="Edit display name"
+                      aria-label="Edit display name"
+                      className="p-1 rounded-md text-white/45 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487Z" />
+                      </svg>
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={saveName} className="flex items-center gap-1">
+                    <input
+                      autoFocus
+                      type="text"
+                      value={nameDraft}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      placeholder="Your name"
+                      maxLength={40}
+                      className="w-full min-w-0 bg-neutral-800/90 border border-white/25 rounded-lg px-2 py-1 text-[12px] text-white outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2 py-1 rounded-lg bg-white/85 hover:bg-white text-neutral-900 text-[11px] font-semibold shrink-0 cursor-pointer"
+                    >
+                      Save
+                    </button>
+                  </form>
+                )}
+
+                <div className="text-[11px] text-white/50 truncate mt-0.5">
+                  {email || 'Echo Workspace'}
+                </div>
+              </div>
             </div>
           </div>
-          {/* Quick links */}
-          <div className="py-2 text-sm flex flex-col gap-1">
-            {placeholderClient && (
-              <div className="px-4 py-2 text-xs text-amber-200/90 bg-amber-500/15 border border-amber-400/30 mx-2 rounded-lg leading-relaxed space-y-1">
-                <div className="font-medium text-amber-100/90">OAuth not configured</div>
-                <div>Replace the placeholder client_id in manifest.json to enable sign-in.</div>
-                <button
-                  onClick={() => window.open('https://developers.google.com/identity/protocols/oauth2', '_blank')}
-                  className="mt-1 text-amber-200 underline underline-offset-2 hover:text-white"
-                >Setup Guide</button>
+
+          {/* Quick Google Apps Grid */}
+          <div className="p-3 space-y-3">
+            <div>
+              <div className="px-1 mb-2 text-[10px] font-medium uppercase tracking-wider text-white/40">
+                Google Workspace
               </div>
-            )}
-            {!placeholderClient && !info.email && (
-              <div className="px-4 py-2 text-xs text-amber-300/80 bg-amber-400/10 border border-amber-400/30 mx-2 rounded-lg leading-relaxed">You are not signed in. Click the button below to sign in with Google.</div>
-            )}
-            <SectionLink icon={
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="14" y="14" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-              </svg>
-            } label="Google Drive" url="https://drive.google.com/" />
-            <SectionLink icon={
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <path d="M8 2v4" /><path d="M16 2v4" />
-                <rect x="3" y="6" width="18" height="14" rx="2" />
-                <path d="M3 10h18" />
-              </svg>
-            } label="Calendar" url="https://calendar.google.com/" />
-            <SectionLink icon={
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <path d="M4 4h16v16H4z" />
-                <circle cx="9" cy="9" r="2.5" />
-                <path d="M15.5 8.5h.01" />
-                <path d="M13 14.5c-1 .5-2 .5-3 0L4 20h16l-7-5.5Z" />
-              </svg>
-            } label="Photos" url="https://photos.google.com/" />
-            <div className="mt-2 mb-1 px-4 text-[10px] uppercase tracking-wider text-white/40">Account</div>
-            <SectionLink icon={
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 18.6a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 3.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8 3.6a1.65 1.65 0 0 0 1-1.51V2a2 2 0 1 1 4 0v.09c0 .67.39 1.27 1 1.51.61.24 1.31.1 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.4 8c.67 0 1.27.39 1.51 1H22a2 2 0 0 1 0 4h-.09c-.67 0-1.27.39-1.51 1Z" />
-              </svg>
-            } label="Manage Account" url="https://myaccount.google.com/" />
-            <SectionLink icon={
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                <path d="M10.5 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0" />
-                <path d="M19 12c0 1.886-.737 3.637-1.929 4.929l2.121 2.121A11.953 11.953 0 0 0 23 12c0-2.761-1.12-5.26-2.929-7.071l-2.121 2.121A8.963 8.963 0 0 1 19 12Z" />
-                <path d="M5 12c0-1.886.737-3.637 1.929-4.929L4.808 4.95A11.953 11.953 0 0 0 1 12c0 2.761 1.12 5.26 2.929 7.071l2.121-2.121A8.963 8.963 0 0 1 5 12Z" />
-                <path d="M8.5 12c0 1.657 1.343 3 3 3v5c4.418 0 8-3.582 8-8s-3.582-8-8-8v5c-1.657 0-3 1.343-3 3Z" />
-              </svg>
-            } label="Privacy Checkup" url="https://myaccount.google.com/privacycheckup" />
-            {/* Removed Chrome Settings link: chrome:// pages cannot be opened programmatically from extensions (was causing Not allowed to load local resource). */}
-            {info.email ? (
-              <button
-                onClick={signOut}
-                className="mt-1 mx-2 rounded-lg text-left px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-300 flex items-center gap-2 transition border border-red-500/20"
-              >
-                <span className="inline-block w-5 text-center">↩</span>
-                Sign Out
-              </button>
-            ) : (
-              <button
-                onClick={signIn}
-                disabled={authState === 'loading' || placeholderClient}
-                className="mt-1 mx-2 rounded-lg text-left px-3 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-50 text-emerald-300 flex items-center gap-2 transition border border-emerald-500/25"
-              >
-                <span className="inline-block w-5 text-center">🔐</span>
-                {placeholderClient ? 'Configure OAuth First' : authState === 'loading' ? 'Signing In…' : 'Sign In with Google'}
-              </button>
-            )}
-            {authState === 'error' && authError && (
-              <div className="mx-2 mt-1 px-3 py-2 text-xs rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 leading-snug">
-                {authError}
+              <div className="grid grid-cols-4 gap-1.5">
+                {GOOGLE_QUICK_APPS.map((app) => (
+                  <button
+                    key={app.label}
+                    type="button"
+                    onClick={() => {
+                      window.open(app.url, '_blank');
+                      setOpen(false);
+                    }}
+                    className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-1 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/80 hover:text-white transition cursor-pointer"
+                  >
+                    {app.icon}
+                    <span className="text-[10px] font-medium">{app.label}</span>
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
-          <div className="px-4 pb-4 pt-3 text-[10px] text-white/40 leading-relaxed border-t border-white/10">
-            Shortcuts open Google services in new tabs. Some internal pages may be restricted by Chrome policies.
+            </div>
+
+            {/* Account Actions */}
+            <div className="space-y-1 border-t border-white/10 pt-2.5">
+              <AccountRow
+                label="Manage Google Account"
+                onClick={() => window.open('https://myaccount.google.com/', '_blank')}
+              />
+              <AccountRow
+                label="Privacy Checkup"
+                onClick={() => window.open('https://myaccount.google.com/privacycheckup', '_blank')}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -255,18 +257,16 @@ export default function AccountAvatar() {
   );
 }
 
-// Small helper component for consistent link rows
-function SectionLink({ icon, label, url }) {
+function AccountRow({ label, onClick }) {
   return (
     <button
-      onClick={() => window.open(url, '_blank')}
-      className="w-full text-left px-4 py-2 hover:bg-white/10 text-white/90 flex items-center gap-3 transition"
+      type="button"
+      onClick={onClick}
+      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.08] text-white/80 hover:text-white text-[12px] flex items-center justify-between transition cursor-pointer"
     >
-      <span className="inline-flex items-center justify-center w-5 h-5 text-white/80">{icon}</span>
-      <span className="truncate flex-1">{label}</span>
+      <span>{label}</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-white/40">
-        <path d="M7 17 17 7" />
-        <path d="M8 7h9v9" />
+        <path d="M7 17 17 7M8 7h9v9" />
       </svg>
     </button>
   );

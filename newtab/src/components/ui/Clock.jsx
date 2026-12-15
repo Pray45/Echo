@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const Clock = () => {
+const Clock = ({ use24Hour = false, showSeconds = false, isClove = false, isOmen = false }) => {
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -11,14 +11,10 @@ const Clock = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const formatTime = (date) => {
-    // Manual 12-hour format without AM/PM and without seconds
-    let h = date.getHours();
-    let h12 = h % 12;
-    if (h12 === 0) h12 = 12;
-    const m = String(date.getMinutes()).padStart(2, '0');
-    return `${h12}:${m}`;
-  };
+  const h = time.getHours();
+  const hoursStr = use24Hour ? String(h).padStart(2, '0') : String(h % 12 || 12);
+  const minutesStr = String(time.getMinutes()).padStart(2, '0');
+  const secondsStr = String(time.getSeconds()).padStart(2, '0');
 
   const formatDate = (date) => {
     // Custom: weekday + day + year (no month name)
@@ -31,15 +27,47 @@ const Clock = () => {
   return (
     <div className="pointer-events-none select-none space-y-4 flex flex-col items-center">
       {/* Time */}
-      <div className="font-mono font-light tracking-widest text-[clamp(2.4rem,7vw,5rem)] short-shrink-clock text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.18)]">
-        {formatTime(time)}
+      <div
+        className={`font-clock leading-none text-[clamp(3rem,7.5vw,5.5rem)] short-shrink-clock flex items-baseline ${
+          isClove
+            ? 'font-medium tracking-[0.06em] text-fuchsia-50 drop-shadow-[0_2px_24px_rgba(232,121,249,0.34)]'
+            : isOmen
+            ? 'font-semibold tracking-[0.06em] text-cyan-50 drop-shadow-[0_2px_24px_rgba(56,189,248,0.34)]'
+            : 'font-light tracking-[0.04em] text-white drop-shadow-[0_2px_18px_rgba(255,255,255,0.18)]'
+        }`}
+      >
+        <span>{hoursStr}</span>
+        <span className={`${isClove ? 'text-teal-300/80' : isOmen ? 'text-cyan-300/80' : 'text-white/55'} mx-[0.05em] -translate-y-[0.06em]`}>:</span>
+        <span>{minutesStr}</span>
+        {showSeconds && (
+          <>
+            <span className={`${isClove ? 'text-teal-300/80' : isOmen ? 'text-cyan-300/80' : 'text-white/55'} mx-[0.05em] -translate-y-[0.06em]`}>:</span>
+            <span className={isClove ? 'text-fuchsia-200/85' : isOmen ? 'text-indigo-200/85' : 'text-white/85'}>{secondsStr}</span>
+          </>
+        )}
       </div>
       {/* Date */}
-      <div className="text-white/70 text-sm md:text-base tracking-[0.35em] uppercase">
+      <div
+        className={`text-sm md:text-base uppercase ${
+          isClove
+            ? 'font-medium tracking-[0.3em] text-fuchsia-100/80'
+            : isOmen
+            ? 'font-medium tracking-[0.3em] text-cyan-100/75'
+            : 'tracking-[0.35em] text-white/70'
+        }`}
+      >
         {formatDate(time)}
       </div>
       {/* Minimal accent line */}
-      <div className="h-px w-48 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+      <div
+        className={`h-px w-48 ${
+          isClove
+            ? 'bg-gradient-to-r from-transparent via-fuchsia-400/75 to-teal-300/75'
+            : isOmen
+            ? 'bg-gradient-to-r from-transparent via-cyan-400/75 to-indigo-400/75'
+            : 'bg-gradient-to-r from-transparent via-white/40 to-transparent'
+        }`}
+      />
     </div>
   );
 };

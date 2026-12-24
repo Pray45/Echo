@@ -28,7 +28,7 @@ function getTimeLeft(targetMs) {
   return { d, h, m, s, ms };
 }
 
-export default function CountdownBG({ hideLabel, targetDate, label }) {
+export default function CountdownBG({ hideLabel, targetDate, label, isLight = false }) {
   const targetMs = resolveTargetTimestamp(targetDate);
   const [time, setTime] = useState(() => getTimeLeft(targetMs));
   const raf = useRef();
@@ -50,10 +50,21 @@ export default function CountdownBG({ hideLabel, targetDate, label }) {
   return (
     <div
       className="font-countdown flex flex-col items-center justify-center w-full select-none"
-      style={{ fontWeight: 600, fontSize: 'clamp(2.5rem, 8vw, 7rem)', letterSpacing: '0.03em', color: '#fff', userSelect: 'none', background: '#18181b' }}
+      style={{
+        fontWeight: 600,
+        fontSize: 'clamp(2.5rem, 8vw, 7rem)',
+        letterSpacing: '0.03em',
+        color: isLight ? '#18181b' : '#fff',
+        userSelect: 'none',
+        background: isLight ? '#f4f4f5' : '#18181b',
+      }}
     >
       {label && (
-        <div className="text-xs sm:text-sm uppercase tracking-[0.35em] text-white/55 font-sans font-medium mb-3">
+        <div
+          className={`text-xs sm:text-sm uppercase tracking-[0.35em] font-sans font-medium mb-3 ${
+            isLight ? 'text-zinc-500' : 'text-white/55'
+          }`}
+        >
           {label}
         </div>
       )}

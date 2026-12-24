@@ -171,3 +171,78 @@ body {
 [data-theme="omen"] .custom-thin-scrollbar::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(99, 102, 241, 0.45));
 }
+
+/* Light Mode Overrides (Mars, Moon, Earth, Countdown) */
+[data-color-mode="light"] {
+  --background: #f4f4f5;
+  --foreground: #09090b;
+  --card: rgba(255, 255, 255, 0.82);
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: rgba(24, 24, 27, 0.08);
+  --secondary-foreground: #18181b;
+  --muted: rgba(24, 24, 27, 0.07);
+  --muted-foreground: #52525b;
+  --accent: rgba(24, 24, 27, 0.08);
+  --accent-foreground: #18181b;
+  --border: rgba(24, 24, 27, 0.14);
+  --input: rgba(24, 24, 27, 0.18);
+  --ring: rgba(24, 24, 27, 0.28);
+}
+
+[data-color-mode="light"] .clove-surface {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(24, 24, 27, 0.13) !important;
+  color: #18181b !important;
+  box-shadow:
+    0 10px 30px -8px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-color-mode="light"] .clove-surface-interactive:hover,
+[data-color-mode="light"] .clove-surface-interactive:focus-within {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(24, 24, 27, 0.25) !important;
+  box-shadow:
+    0 12px 34px -8px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+[data-color-mode="light"] .clove-surface [class*="text-white"] {
+  color: #18181b !important;
+}
+
+[data-color-mode="light"] .clove-surface [class*="text-white/4"],
+[data-color-mode="light"] .clove-surface [class*="text-white/5"],
+[data-color-mode="light"] .clove-surface [class*="text-white/6"] {
+  color: rgba(24, 24, 27, 0.62) !important;
+}
+
+[data-color-mode="light"] .clove-surface [class*="placeholder-white"],
+[data-color-mode="light"] .clove-surface [class*="placeholder:text-white"]::placeholder {
+  color: rgba(24, 24, 27, 0.45) !important;
+}
+
+[data-color-mode="light"] .clove-surface [class*="border-white"] {
+  border-color: rgba(24, 24, 27, 0.14) !important;
+}
+
+[data-color-mode="light"] .clove-surface [class*="bg-white/"] {
+  background-color: rgba(24, 24, 27, 0.06) !important;
+}
+
+[data-color-mode="light"] .clove-surface [class*="bg-neutral-800"],
+[data-color-mode="light"] .clove-surface [class*="bg-neutral-900"] {
+  background-color: rgba(24, 24, 27, 0.06) !important;
+}
+
+[data-color-mode="light"] .dock-brand-icon {
+  filter: invert(0.86);
+}
+
+[data-color-mode="light"] .custom-thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(24, 24, 27, 0.25);
+}

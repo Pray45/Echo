@@ -5,6 +5,7 @@ const SETTINGS_EVENT = 'echo:settings-updated';
 
 export const DEFAULT_SETTINGS = {
   planetTheme: 'mars',    // mars | moon | earth | countdown | clove | omen
+  colorMode: 'dark',      // dark | light (for mars, moon, earth, countdown)
   cloveSpeed: 0.5,
   omenSpeed: 1,
   profileName: '',

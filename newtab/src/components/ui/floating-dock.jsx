@@ -16,11 +16,12 @@ export const FloatingDock = ({
   onEdit,
   isClove = false,
   isOmen = false,
+  isLight = false,
 }) => {
   return (
     <>
-      <FloatingDockDesktop items={items} className={desktopClassName} onEdit={onEdit} isClove={isClove} isOmen={isOmen} />
-      <FloatingDockMobile items={items} className={mobileClassName} onEdit={onEdit} isClove={isClove} isOmen={isOmen} />
+      <FloatingDockDesktop items={items} className={desktopClassName} onEdit={onEdit} isClove={isClove} isOmen={isOmen} isLight={isLight} />
+      <FloatingDockMobile items={items} className={mobileClassName} onEdit={onEdit} isClove={isClove} isOmen={isOmen} isLight={isLight} />
     </>
   );
 };
@@ -103,6 +104,7 @@ const FloatingDockDesktop = ({
   onEdit,
   isClove = false,
   isOmen = false,
+  isLight = false,
 }) => {
   let mouseX = useMotionValue(Infinity);
   return (
@@ -114,12 +116,12 @@ const FloatingDockDesktop = ({
         className
       )}>
       {items.map((item) => (
-        <IconContainer mouseX={mouseX} key={item.id || item.href || item.title} isClove={isClove} isOmen={isOmen} {...item} />
+        <IconContainer mouseX={mouseX} key={item.id || item.href || item.title} isClove={isClove} isOmen={isOmen} isLight={isLight} {...item} />
       ))}
       {onEdit && (
         <>
           {items.length > 0 && (
-            <div className={`w-px h-7 self-center mx-0.5 ${isClove ? 'bg-fuchsia-300/25' : isOmen ? 'bg-cyan-300/25' : 'bg-white/15'}`} />
+            <div className={`w-px h-7 self-center mx-0.5 ${isClove ? 'bg-fuchsia-300/25' : isOmen ? 'bg-cyan-300/25' : isLight ? 'bg-zinc-900/15' : 'bg-white/15'}`} />
           )}
           <IconContainer
             mouseX={mouseX}
@@ -127,8 +129,9 @@ const FloatingDockDesktop = ({
             onClick={onEdit}
             isClove={isClove}
             isOmen={isOmen}
+            isLight={isLight}
             icon={
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={`w-full h-full ${isClove ? 'text-teal-200' : isOmen ? 'text-cyan-200' : 'text-white/80'}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={`w-full h-full ${isClove ? 'text-teal-200' : isOmen ? 'text-cyan-200' : isLight ? 'text-zinc-700' : 'text-white/80'}`}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 1 1 2.97 2.97L7.5 18.79l-4 1 1-4L16.862 3.487Z" />
               </svg>
             }
@@ -147,6 +150,7 @@ function IconContainer({
   onClick,
   isClove = false,
   isOmen = false,
+  isLight = false,
 }) {
   let ref = useRef(null);
 
@@ -199,12 +203,14 @@ function IconContainer({
             initial={{ opacity: 0, y: 10, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: 2, x: "-50%" }}
-            className={`absolute -top-8 left-1/2 w-fit rounded-md border px-2 py-0.5 text-xs whitespace-pre text-white ${
+            className={`absolute -top-8 left-1/2 w-fit rounded-md border px-2 py-0.5 text-xs whitespace-pre ${
               isClove
                 ? 'border-fuchsia-300/35 bg-[#19092b]/95 text-fuchsia-100 shadow-[0_4px_14px_rgba(217,70,239,0.28)]'
                 : isOmen
                 ? 'border-cyan-300/35 bg-[#071124]/95 text-cyan-100 shadow-[0_4px_14px_rgba(34,211,238,0.24)]'
-                : 'border-white/20 bg-black/80'
+                : isLight
+                ? 'border-zinc-900/15 bg-white/95 text-zinc-900 shadow-md'
+                : 'border-white/20 bg-black/80 text-white'
             }`}>
             {title}
           </motion.div>

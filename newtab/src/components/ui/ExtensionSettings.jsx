@@ -387,6 +387,38 @@ export default function ExtensionSettings({ onClose }) {
                 )}
 
                 <section className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-medium uppercase tracking-wide text-white/75">Color Mode</h3>
+                      <p className="text-[11px] text-white/45 mt-0.5">
+                        {settings.planetTheme === 'countdown'
+                          ? 'Switch Countdown between dark and light appearance'
+                          : 'Available for the Countdown theme'}
+                      </p>
+                    </div>
+                    <div className="inline-flex items-center rounded-lg border border-white/15 bg-white/[0.04] p-0.5 shrink-0">
+                      {['dark', 'light'].map((mode) => {
+                        const isCountdown = settings.planetTheme === 'countdown';
+                        const active = (isCountdown ? settings.colorMode || 'dark' : 'dark') === mode;
+                        return (
+                          <Button
+                            key={mode}
+                            type="button"
+                            size="xs"
+                            variant={active ? 'default' : 'ghost'}
+                            disabled={!isCountdown && mode === 'light'}
+                            onClick={() => updateSetting('colorMode', mode)}
+                            className="capitalize px-3"
+                          >
+                            {mode}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+
+                <section className="space-y-2.5">
                   <h3 className="text-xs font-medium uppercase tracking-wide text-white/75">Motion & Performance</h3>
                   <ToggleRow
                     label="Reduce motion & animations"

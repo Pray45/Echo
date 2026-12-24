@@ -62,6 +62,7 @@ function App() {
   const isCountdownTheme = settings.planetTheme === 'countdown';
   const isCloveTheme = settings.planetTheme === 'clove';
   const isOmenTheme = settings.planetTheme === 'omen';
+  const isLightMode = isCountdownTheme && settings.colorMode === 'light';
 
   const appLoading = useMemo(() => {
     if (!settingsLoaded) return true;
@@ -86,7 +87,22 @@ function App() {
   );
 
   return (
-  <div data-theme={settings.planetTheme} className="text-white overflow-hidden" style={{ margin: 0, padding: 0, background: isCountdownTheme ? '#18181b' : isCloveTheme ? '#080312' : isOmenTheme ? '#040812' : 'black' }}>
+  <div
+    data-theme={settings.planetTheme}
+    data-color-mode={isLightMode ? 'light' : 'dark'}
+    className={`${isLightMode ? 'text-zinc-900' : 'text-white'} overflow-hidden`}
+    style={{
+      margin: 0,
+      padding: 0,
+      background: isCountdownTheme
+        ? isLightMode ? '#f4f4f5' : '#18181b'
+        : isCloveTheme
+        ? '#080312'
+        : isOmenTheme
+        ? '#040812'
+        : 'black',
+    }}
+  >
       {/* Countdown background if selected */}
   {/* In countdown theme, render countdown as a normal component above search bar */}
   {isCountdownTheme && null}
@@ -122,7 +138,7 @@ function App() {
           title="Extension Settings"
           className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
         >
-          <Settings className={`w-6 h-6 ${isCloveTheme ? 'text-fuchsia-200' : isOmenTheme ? 'text-cyan-200' : 'text-white/85'}`} />
+          <Settings className={`w-6 h-6 ${isCloveTheme ? 'text-fuchsia-200' : isOmenTheme ? 'text-cyan-200' : isLightMode ? 'text-zinc-800' : 'text-white/85'}`} />
         </Button>
         <AccountAvatar isClove={isCloveTheme} isOmen={isOmenTheme} />
       </div>
@@ -135,6 +151,7 @@ function App() {
               hideLabel
               targetDate={settings.countdownTarget}
               label={settings.countdownLabel}
+              isLight={isLightMode}
             />
           </div>
           <div className="pointer-events-auto flex flex-col gap-3.5 w-full max-w-[27rem]" style={{ marginTop: '2.5rem' }}>
@@ -153,6 +170,7 @@ function App() {
             showSeconds={Boolean(settings.clockSeconds)}
             isClove={isCloveTheme}
             isOmen={isOmenTheme}
+            isLight={isLightMode}
           />
           {/* Search + Todo wrapper under the clock */}
           <div className="pointer-events-auto flex flex-col gap-3.5 w-full max-w-[27rem]">
@@ -199,6 +217,7 @@ function App() {
               items={dockItems}
               isClove={isCloveTheme}
               isOmen={isOmenTheme}
+              isLight={isLightMode}
               onEdit={settings.showDockEditButton !== false ? () => setShowDockManager(true) : undefined}
               desktopClassName="clove-surface shadow-lg shadow-black/40 backdrop-blur-md border border-white/15 bg-neutral-800/55 px-6"
               mobileClassName="clove-surface shadow-lg shadow-black/40 backdrop-blur-md border border-white/15 bg-neutral-800/70"
@@ -217,11 +236,20 @@ function App() {
         <QuickDockManager onClose={() => setShowDockManager(false)} />
       )}
 
-      {/* Global loading overlay (solid black, hides everything except dock) */}
+      {/* Global loading overlay */}
       {appLoading && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black" style={{ zIndex: 99999 }}>
-          <div className="text-white text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-6"></div>
+        <div
+          className={`fixed inset-0 flex items-center justify-center ${
+            isLightMode ? 'bg-zinc-100 text-zinc-900' : 'bg-black text-white'
+          }`}
+          style={{ zIndex: 99999 }}
+        >
+          <div className="text-center">
+            <div
+              className={`animate-spin rounded-full h-16 w-16 border-b-2 mx-auto mb-6 ${
+                isLightMode ? 'border-zinc-900' : 'border-white'
+              }`}
+            />
             <p className="text-xl font-light tracking-wider">Loading…</p>
           </div>
         </div>

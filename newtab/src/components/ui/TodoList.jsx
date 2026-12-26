@@ -77,7 +77,7 @@ function getDueBadgeStyle(dueIso, done) {
   return 'bg-white/10 border-white/15 text-white/65';
 }
 
-export default function TodoList({ className = '', isClove = false, isOmen = false }) {
+export default function TodoList({ className = '' }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [quickTitle, setQuickTitle] = useState('');
@@ -340,34 +340,17 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
 
   return (
     <div className={`w-full ${className}`}>
-      <Card className="clove-surface rounded-2xl bg-neutral-900/45 backdrop-blur-xl border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-3.5 space-y-2.5">
+      <Card className="echo-surface rounded-2xl bg-neutral-900/45 backdrop-blur-xl border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-3.5 space-y-2.5">
         {/* Card Header */}
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2">
-            {isClove && (
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-fuchsia-300">
-                <path d="M12 10.5c-1.5-3.2-5.5-5.5-7.8-4-2 1.3-1.2 4.8 1.5 6.3-2 1.2-2.2 3.8-.5 4.9 1.8 1.1 4.8-.5 6.3-3.2v4.5h1v-4.5c1.5 2.7 4.5 4.3 6.3 3.2 1.7-1.1 1.5-3.7-.5-4.9 2.7-1.5 3.5-5 1.5-6.3-2.3-1.5-6.3.8-7.8 4Z" />
-              </svg>
-            )}
-            {isOmen && (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" className="w-3.5 h-3.5 text-cyan-300">
-                <path d="M5 18c1.5-7 3.5-12 7-12s5.5 5 7 12" />
-                <path d="M9.5 11.5v3M12 10.5v4M14.5 11.5v3" className="text-indigo-300" />
-              </svg>
-            )}
-            <span className={`text-[11px] font-semibold uppercase tracking-wider ${isClove ? 'text-fuchsia-100/90' : isOmen ? 'text-cyan-100/90' : 'text-white/75'}`}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
               Tasks
             </span>
             {items.length > 0 && (
               <Badge
                 variant="outline"
-                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                  isClove
-                    ? 'bg-fuchsia-500/15 border-fuchsia-300/30 text-fuchsia-100'
-                    : isOmen
-                    ? 'bg-cyan-500/15 border-cyan-300/30 text-cyan-100'
-                    : 'bg-white/10 border-white/10 text-white/65'
-                }`}
+                className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-white/10 border-white/10 text-white/65"
               >
                 {remainingCount} left
               </Badge>
@@ -390,13 +373,7 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
               variant="outline"
               size="xs"
               onClick={openNewModal}
-              className={`rounded-lg text-[11px] ${
-                isClove
-                  ? 'bg-teal-400/15 hover:bg-teal-400/25 border-teal-300/30 text-teal-100'
-                  : isOmen
-                  ? 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-300/30 text-cyan-100'
-                  : 'bg-white/10 hover:bg-white/20 border-white/10 text-white/85'
-              }`}
+              className="rounded-lg text-[11px] bg-white/10 hover:bg-white/20 border-white/10 text-white/85"
               title="Add task with due date & notes"
             >
               <Plus className="w-3 h-3" />
@@ -474,11 +451,7 @@ export default function TodoList({ className = '', isClove = false, isOmen = fal
                       onClick={() => toggleItem(item.id)}
                       className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition cursor-pointer ${
                         item.done
-                          ? isClove
-                            ? 'bg-gradient-to-br from-fuchsia-500 to-teal-400 border-fuchsia-300/70 text-white'
-                            : 'bg-emerald-500/80 border-emerald-400 text-white'
-                          : isClove
-                          ? 'border-fuchsia-300/45 hover:border-teal-300/80 bg-white/[0.03]'
+                          ? 'bg-emerald-500/80 border-emerald-400 text-white'
                           : 'border-white/35 hover:border-white/75 bg-white/[0.03]'
                       }`}
                       title={item.done ? 'Mark incomplete' : 'Mark complete'}

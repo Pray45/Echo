@@ -47,7 +47,7 @@ function SuggestionFavicon({ url, title }) {
 }
 
 // Unified search box pulling from history, bookmarks, top sites, open tabs, and sessions.
-export default function SearchBox({ className = '', onSuggestionsVisibilityChange, isClove = false, isOmen = false }) {
+export default function SearchBox({ className = '', onSuggestionsVisibilityChange }) {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [active, setActive] = useState(-1);
@@ -299,7 +299,7 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
     <div ref={boxRef} className={`pointer-events-auto relative w-full ${className}`}>
       <div className="relative group">
         <div
-          className={`clove-surface clove-surface-interactive relative flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 backdrop-blur-xl transition-all duration-200 ${
+          className={`echo-surface echo-surface-interactive relative flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 backdrop-blur-xl transition-all duration-200 ${
             focused
               ? 'bg-neutral-900/75 border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.45)] ring-1 ring-white/15'
               : 'bg-neutral-900/45 border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.3)] hover:bg-neutral-900/60 hover:border-white/30'
@@ -307,11 +307,7 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
         >
           <Search
             className={`w-4 h-4 shrink-0 transition-colors ${
-              isClove
-                ? focused ? 'text-teal-300' : 'text-fuchsia-300/80'
-                : isOmen
-                ? focused ? 'text-cyan-300' : 'text-indigo-300/85'
-                : focused ? 'text-white/85' : 'text-white/50'
+                focused ? 'text-white/85' : 'text-white/50'
             }`}
           />
 
@@ -365,13 +361,7 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
           ) : (
             !focused && (
               <Kbd
-                className={`hidden sm:inline-flex shrink-0 ${
-                  isClove
-                    ? 'text-teal-200/85 bg-fuchsia-500/15 border-fuchsia-300/25'
-                    : isOmen
-                    ? 'text-cyan-200/85 bg-cyan-500/15 border-cyan-300/25'
-                    : 'text-white/45 bg-white/10 border-white/15'
-                }`}
+                className="hidden sm:inline-flex shrink-0 text-white/45 bg-white/10 border-white/15"
               >
                 /
               </Kbd>
@@ -381,7 +371,7 @@ export default function SearchBox({ className = '', onSuggestionsVisibilityChang
       </div>
 
       {showDropdown && (
-        <div className="clove-surface absolute left-0 top-full w-full mt-2 z-50 max-h-64 overflow-y-auto custom-thin-scrollbar bg-neutral-900/90 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] p-1.5 space-y-1">
+        <div className="echo-surface absolute left-0 top-full w-full mt-2 z-50 max-h-64 overflow-y-auto custom-thin-scrollbar bg-neutral-900/90 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] p-1.5 space-y-1">
           {query.trim() && (
             <button
               type="button"

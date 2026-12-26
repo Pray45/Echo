@@ -1,29 +1,5 @@
-// Let Chrome open the side panel directly when the extension icon or Alt+X (_execute_action) is triggered.
-// Avoids async `await` before `chrome.sidePanel.open()` which expires the MV3 user gesture.
-function configureSidePanel() {
-  if (!chrome?.sidePanel?.setPanelBehavior) return;
-  chrome.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch((error) => console.error('Failed to set side panel behavior:', error));
-}
-
-chrome.runtime.onInstalled.addListener(() => {
-  configureSidePanel();
-  setupTimeAlarms();
-});
-
-chrome.runtime.onStartup.addListener(() => {
-  configureSidePanel();
-  setupTimeAlarms();
-});
-
-configureSidePanel();
-
-
-
-
-
-
+chrome.runtime.onInstalled.addListener(setupTimeAlarms);
+chrome.runtime.onStartup.addListener(setupTimeAlarms);
 
 // Time announcement functionality
 function announceTime() {

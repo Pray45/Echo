@@ -73,7 +73,7 @@ function AvatarGraphic({ letter, sizeClass = 'w-6 h-6', textClass = 'text-sm' })
   );
 }
 
-export default function AccountAvatar({ isClove = false, isOmen = false }) {
+export default function AccountAvatar() {
   const { settings, updateSetting } = useSettings();
   const [email, setEmail] = useState('');
   const [open, setOpen] = useState(false);
@@ -143,7 +143,7 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
         aria-label="Open profile menu"
         aria-expanded={open}
         title={email || displayName}
-        className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 shadow-sm overflow-hidden"
+        className="echo-surface echo-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 shadow-sm overflow-hidden"
       >
         <AvatarGraphic letter={letter} sizeClass="w-5 h-5" textClass="text-sm" />
       </Button>
@@ -153,27 +153,15 @@ export default function AccountAvatar({ isClove = false, isOmen = false }) {
         <Card
           role="dialog"
           aria-label="Profile menu"
-          className="clove-surface absolute right-0 mt-3 w-80 rounded-2xl overflow-hidden bg-neutral-900/90 backdrop-blur-2xl border-white/15 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.8)]"
+          className="echo-surface absolute right-0 mt-3 w-80 rounded-2xl overflow-hidden bg-neutral-900/90 backdrop-blur-2xl border-white/15 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.8)]"
         >
           {/* Header Banner */}
           <div
-            className={`p-4 border-b border-white/10 ${
-              isClove
-                ? 'bg-gradient-to-br from-fuchsia-500/20 via-purple-900/15 to-teal-400/15'
-                : isOmen
-                ? 'bg-gradient-to-br from-indigo-500/25 via-slate-900/20 to-cyan-400/15'
-                : 'bg-gradient-to-br from-white/[0.08] to-transparent'
-            }`}
+            className="p-4 border-b border-white/10 bg-gradient-to-br from-white/[0.08] to-transparent"
           >
             <div className="flex items-center gap-3">
               <div
-                className={`w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center overflow-hidden shadow-inner ${
-                  isClove
-                    ? 'bg-gradient-to-br from-fuchsia-500/35 to-teal-400/25 border-fuchsia-300/35'
-                    : isOmen
-                    ? 'bg-gradient-to-br from-indigo-500/35 to-cyan-400/25 border-cyan-300/35'
-                    : 'bg-gradient-to-br from-white/20 to-white/5 border-white/15'
-                }`}
+                className="w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center overflow-hidden shadow-inner bg-gradient-to-br from-white/20 to-white/5 border-white/15"
               >
                 <AvatarGraphic letter={letter} sizeClass="w-6 h-6" textClass="text-lg" />
               </div>

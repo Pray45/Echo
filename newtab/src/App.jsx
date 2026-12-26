@@ -2,8 +2,6 @@ import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import { Settings } from 'lucide-react';
 import { Button } from './components/ui/button.jsx';
 import PlanetScene from './components/PlanetScene.jsx';
-import CloveScene from './components/CloveScene.jsx';
-import OmenScene from './components/OmenScene.jsx';
 import CountdownBG from './components/CountdownBG.jsx';
 import { FloatingDock } from './components/ui/floating-dock.jsx';
 import Clock from './components/ui/Clock.jsx';
@@ -28,12 +26,6 @@ function App() {
   
   // Use settings hook
   const { settings, loaded: settingsLoaded } = useSettings();
-
-  // Load planet theme from settings
-  useEffect(() => {
-    // Theme is now handled by the useSettings hook
-    console.log('[App] Current settings:', settings);
-  }, [settings]);
 
   // Responsive recalculation based on window width (covers different resolutions & OS scale)
   useEffect(() => {
@@ -60,8 +52,6 @@ function App() {
 
   // If theme is 'countdown', show countdown background and no planet/space
   const isCountdownTheme = settings.planetTheme === 'countdown';
-  const isCloveTheme = settings.planetTheme === 'clove';
-  const isOmenTheme = settings.planetTheme === 'omen';
   const isLightMode = isCountdownTheme && settings.colorMode === 'light';
 
   const appLoading = useMemo(() => {
@@ -96,19 +86,11 @@ function App() {
       padding: 0,
       background: isCountdownTheme
         ? isLightMode ? '#f4f4f5' : '#18181b'
-        : isCloveTheme
-        ? '#080312'
-        : isOmenTheme
-        ? '#040812'
         : 'black',
     }}
   >
-      {/* Countdown background if selected */}
-  {/* In countdown theme, render countdown as a normal component above search bar */}
-  {isCountdownTheme && null}
-
       {/* Daily Quote top-left - conditionally rendered */}
-      {settings.showQuote && <DailyQuote isClove={isCloveTheme} isOmen={isOmenTheme} />}
+      {settings.showQuote && <DailyQuote />}
 
       {/* Top center frequent sites (responsive visible count) */}
       {settings.showFrequentSites !== false && <FrequentSites visible={visibleSites} />}
@@ -121,7 +103,7 @@ function App() {
           size="icon"
           onClick={() => window.open('https://mail.google.com/', '_blank')}
           title="Gmail"
-          className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
+          className="echo-surface echo-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
         >
           <img
             src="https://www.gstatic.com/images/branding/product/1x/gmail_2020q4_48dp.png"
@@ -136,11 +118,11 @@ function App() {
           size="icon"
           onClick={() => setShowSettings(true)}
           title="Extension Settings"
-          className="clove-surface clove-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
+          className="echo-surface echo-surface-interactive w-11 h-11 md:w-[2.75rem] md:h-[2.75rem] rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm overflow-hidden"
         >
-          <Settings className={`w-6 h-6 ${isCloveTheme ? 'text-fuchsia-200' : isOmenTheme ? 'text-cyan-200' : isLightMode ? 'text-zinc-800' : 'text-white/85'}`} />
+          <Settings className={`w-6 h-6 ${isLightMode ? 'text-zinc-800' : 'text-white/85'}`} />
         </Button>
-        <AccountAvatar isClove={isCloveTheme} isOmen={isOmenTheme} />
+        <AccountAvatar />
       </div>
 
       {/* Centered SearchBox and TodoList for countdown theme, else normal layout */}
@@ -168,36 +150,21 @@ function App() {
           <Clock
             use24Hour={Boolean(settings.clock24h)}
             showSeconds={Boolean(settings.clockSeconds)}
-            isClove={isCloveTheme}
-            isOmen={isOmenTheme}
             isLight={isLightMode}
           />
           {/* Search + Todo wrapper under the clock */}
           <div className="pointer-events-auto flex flex-col gap-3.5 w-full max-w-[27rem]">
-            <SearchBox onSuggestionsVisibilityChange={setSearchShowingSuggestions} isClove={isCloveTheme} isOmen={isOmenTheme} />
+            <SearchBox onSuggestionsVisibilityChange={setSearchShowingSuggestions} />
             {settings.showTodo !== false && (
               <div className={`transition-opacity duration-200 ${searchShowingSuggestions ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-                <TodoList isClove={isCloveTheme} isOmen={isOmenTheme} />
+                <TodoList />
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* 3D / Video Scene - pass settings for mouse tracking control */}
-      {isCloveTheme ? (
-        <CloveScene
-          speed={settings.cloveSpeed ?? 0.5}
-          onLoadingChange={handlePlanetLoading}
-          reduceAnimations={settings.reduceAnimations}
-        />
-      ) : isOmenTheme ? (
-        <OmenScene
-          speed={settings.omenSpeed ?? 1}
-          onLoadingChange={handlePlanetLoading}
-          reduceAnimations={settings.reduceAnimations}
-        />
-      ) : !isCountdownTheme && (
+      {!isCountdownTheme && (
         <PlanetScene 
           key={settings.planetTheme} 
           planetTheme={settings.planetTheme} 
@@ -207,7 +174,7 @@ function App() {
       )}
 
       {/* Bottom left mini calendar - conditionally rendered */}
-      {settings.showCalendar && <MiniCalendar isClove={isCloveTheme} isOmen={isOmenTheme} />}
+      {settings.showCalendar && <MiniCalendar />}
 
       {/* Bottom center dock - improved centering & spacing */}
       {settings.showDock !== false && (
@@ -215,12 +182,10 @@ function App() {
           <div className="pointer-events-auto flex justify-center items-end">
             <FloatingDock
               items={dockItems}
-              isClove={isCloveTheme}
-              isOmen={isOmenTheme}
               isLight={isLightMode}
               onEdit={settings.showDockEditButton !== false ? () => setShowDockManager(true) : undefined}
-              desktopClassName="clove-surface shadow-lg shadow-black/40 backdrop-blur-md border border-white/15 bg-neutral-800/55 px-6"
-              mobileClassName="clove-surface shadow-lg shadow-black/40 backdrop-blur-md border border-white/15 bg-neutral-800/70"
+              desktopClassName="echo-surface shadow-lg shadow-black/40 backdrop-blur-md border border-white/15 bg-neutral-800/55 px-6"
+              mobileClassName="echo-surface shadow-lg shadow-black/40 backdrop-blur-md border border-white/15 bg-neutral-800/70"
             />
           </div>
         </div>

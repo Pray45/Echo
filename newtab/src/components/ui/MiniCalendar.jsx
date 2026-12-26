@@ -10,7 +10,7 @@ import { Button } from './button.jsx';
 // - Allows selecting a date (stored locally in component state)
 // - Accessible grid with ARIA roles
 // - Theming matches existing glass panels
-export default function MiniCalendar({ onDateSelect, isClove = false, isOmen = false }) {
+export default function MiniCalendar({ onDateSelect }) {
   const today = new Date();
   const [monthDate, setMonthDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState(null);
@@ -57,7 +57,7 @@ export default function MiniCalendar({ onDateSelect, isClove = false, isOmen = f
 
   return (
     <div className="fixed bottom-3 left-3 z-[9999] select-none">
-      <Card className={`clove-surface relative bg-neutral-900/55 backdrop-blur-2xl border-white/15 rounded-2xl shadow-[0_6px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden text-white/90 text-[11px] transition-all duration-300 ${collapsed ? 'w-52' : 'w-64'}`}>
+      <Card className={`echo-surface relative bg-neutral-900/55 backdrop-blur-2xl border-white/15 rounded-2xl shadow-[0_6px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden text-white/90 text-[11px] transition-all duration-300 ${collapsed ? 'w-52' : 'w-64'}`}>
         {/* Header */}
         <div className="flex items-center justify-between gap-1 px-2.5 pt-2 pb-1.5 border-b border-white/10">
           {!collapsed && (
@@ -123,17 +123,9 @@ export default function MiniCalendar({ onDateSelect, isClove = false, isOmen = f
                       style += ' hover:bg-white/10';
                     }
                     if (isSelected) {
-                      style += isClove
-                        ? ' bg-teal-400/25 border border-teal-300/55 text-teal-100 shadow-inner'
-                        : isOmen
-                        ? ' bg-cyan-400/25 border border-cyan-300/55 text-cyan-100 shadow-inner'
-                        : ' bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 shadow-inner';
+                      style += ' bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 shadow-inner';
                     } else if (isToday) {
-                      style += isClove
-                        ? ' bg-fuchsia-500/25 border border-fuchsia-300/45 text-fuchsia-100'
-                        : isOmen
-                        ? ' bg-indigo-500/25 border border-indigo-300/45 text-indigo-100'
-                        : ' bg-white/15 border border-white/25 text-white';
+                      style += ' bg-white/15 border border-white/25 text-white';
                     } else {
                       style += ' border border-white/10';
                     }

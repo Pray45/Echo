@@ -1,10 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "sideBar",
+  "name": "Echo",
   "version": "1.0",
-  "description": "sideBar",
+  "description": "A customizable new tab with planetary backgrounds, countdowns, search, tasks and shortcuts.",
   "permissions": [
-    "sidePanel",
     "tts",
     "scripting",
     "alarms",
@@ -16,28 +15,19 @@
     "sessions",
     "storage"
   ],
-  "host_permissions": ["https://www.googleapis.com/*"],
+  "host_permissions": [
+    "https://www.googleapis.com/*"
+  ],
   "oauth2": {
     "client_id": "386418392449-ngi l08o1p0tkkvb7ggci7i6q0i61p6pq.apps.googleusercontent.com",
-    "scopes": ["openid", "email", "profile"]
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
   },
   "background": {
     "service_worker": "background.js"
-  },
-  "action": {
-    "default_title": "Open Bookmarks Side Panel (Alt+X)"
-  },
-  "commands": {
-    "_execute_action": {
-      "suggested_key": {
-        "default": "Alt+X",
-        "mac": "Command+Shift+X"
-      },
-      "description": "Open Bookmarks Side Panel"
-    }
-  },
-  "side_panel": {
-    "default_path": "sidepanel/sidepanel.html"
   },
   "chrome_url_overrides": {
     "newtab": "./newtab/newtab.html"

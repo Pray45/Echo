@@ -4,10 +4,8 @@ import { DEFAULT_DOCK_LINKS } from '../lib/dockLinks.js';
 const SETTINGS_EVENT = 'echo:settings-updated';
 
 export const DEFAULT_SETTINGS = {
-  planetTheme: 'mars',    // mars | moon | earth | countdown | clove | omen
+  planetTheme: 'mars',    // mars | moon | earth | countdown
   colorMode: 'dark',      // dark | light (for mars, moon, earth, countdown)
-  cloveSpeed: 0.5,
-  omenSpeed: 1,
   profileName: '',
   showQuote: true,
   showCalendar: true,
@@ -22,6 +20,18 @@ export const DEFAULT_SETTINGS = {
   reduceAnimations: false,
   dockLinks: DEFAULT_DOCK_LINKS,
 };
+
+// Normalize saved preferences and imported backups against supported settings.
+function mergeSettings(previous, incoming) {
+  const next = { ...previous };
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    if (Object.hasOwn(incoming, key)) next[key] = incoming[key];
+  }
+  if (!['mars', 'moon', 'earth', 'countdown'].includes(next.planetTheme)) {
+    next.planetTheme = DEFAULT_SETTINGS.planetTheme;
+  }
+  return next;
+}
 
 /**
  * Custom hook for managing extension settings
@@ -43,7 +53,7 @@ export function useSettings() {
           chrome.storage.sync.get(['extSettings'], (res) => {
             if (!active) return;
             if (res?.extSettings) {
-              setSettings(prevSettings => ({ ...prevSettings, ...res.extSettings }));
+              setSettings(prevSettings => mergeSettings(prevSettings, res.extSettings));
             }
             setLoaded(true);
           });
@@ -51,7 +61,7 @@ export function useSettings() {
           const raw = localStorage.getItem('extSettings');
           if (raw) {
             const storedSettings = JSON.parse(raw);
-            setSettings(prevSettings => ({ ...prevSettings, ...storedSettings }));
+            setSettings(prevSettings => mergeSettings(prevSettings, storedSettings));
           }
           setLoaded(true);
         }
@@ -91,7 +101,7 @@ export function useSettings() {
     const handleLocalSync = (e) => {
       if (e?.detail) {
         setSettings(prevSettings => {
-          const next = { ...prevSettings, ...e.detail };
+          const next = mergeSettings(prevSettings, e.detail);
           if (JSON.stringify(prevSettings) === JSON.stringify(next)) return prevSettings;
           return next;
         });
@@ -105,7 +115,7 @@ export function useSettings() {
 
     const handleStorageChange = (changes) => {
       if (changes.extSettings?.newValue) {
-        setSettings(prevSettings => ({ ...prevSettings, ...changes.extSettings.newValue }));
+        setSettings(prevSettings => mergeSettings(prevSettings, changes.extSettings.newValue));
       }
     };
 
@@ -123,7 +133,7 @@ export function useSettings() {
 
   // Update multiple settings at once
   const updateSettings = useCallback((newSettings) => {
-    setSettings(prevSettings => ({ ...prevSettings, ...newSettings }));
+    setSettings(prevSettings => mergeSettings(prevSettings, newSettings));
   }, []);
 
   // Reset all settings to defaults

@@ -10,8 +10,7 @@ export default defineConfig({
     cssCodeSplit: false,
     rollupOptions: {
       input: {
-        newtab: 'src/main.jsx',
-        sidepanel: 'src/sidepanelMain.jsx'
+        newtab: 'src/main.jsx'
       },
       output: {
         entryFileNames: '[name].js',

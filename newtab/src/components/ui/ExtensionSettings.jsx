@@ -5,7 +5,6 @@ import QuickDockEditor from './QuickDockEditor.jsx';
 import { Button } from './button.jsx';
 import { Input } from './input.jsx';
 import { Label } from './label.jsx';
-import { Badge } from './badge.jsx';
 import { Switch } from './switch.jsx';
 import { Separator } from './separator.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.jsx';
@@ -51,35 +50,6 @@ const THEME_OPTIONS = [
     swatch: 'from-zinc-700 via-zinc-800 to-black',
     isTimer: true,
   },
-  {
-    id: 'clove',
-    name: 'Clove',
-    subtitle: 'Valorant slow-motion backdrop',
-    swatch: 'from-fuchsia-500 via-purple-700 to-teal-400',
-    exclusive: true,
-    isClove: true,
-  },
-  {
-    id: 'omen',
-    name: 'Omen',
-    subtitle: 'Sage & Omen shadow backdrop',
-    swatch: 'from-slate-900 via-indigo-950 to-cyan-500',
-    exclusive: true,
-    isOmen: true,
-  },
-];
-
-const CLOVE_SPEEDS = [
-  { value: 0.35, label: '0.35× Extra Slow' },
-  { value: 0.5, label: '0.5× Slow' },
-  { value: 0.7, label: '0.7× Gentle' },
-  { value: 1, label: '1× Normal' },
-];
-
-const OMEN_SPEEDS = [
-  { value: 0.5, label: '0.5× Slow' },
-  { value: 0.75, label: '0.75× Gentle' },
-  { value: 1, label: '1× Normal' },
 ];
 
 function ToggleRow({ label, description, checked, onChange }) {
@@ -203,7 +173,7 @@ export default function ExtensionSettings({ onClose }) {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose?.(); }}>
-      <DialogContent className="clove-surface w-[760px] max-w-[95vw] h-[560px] max-h-[88vh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl border-white/15 bg-neutral-900/90 backdrop-blur-2xl shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)]">
+      <DialogContent className="echo-surface w-[760px] max-w-[95vw] h-[560px] max-h-[88vh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl border-white/15 bg-neutral-900/90 backdrop-blur-2xl shadow-[0_20px_64px_-16px_rgba(0,0,0,0.85)]">
         {/* Header */}
         <DialogHeader className="flex-row items-center justify-between px-5 py-4 border-b border-white/10 shrink-0 space-y-0">
           <div className="flex items-center gap-3">
@@ -251,15 +221,7 @@ export default function ExtensionSettings({ onClose }) {
                     {THEME_OPTIONS.map((theme) => {
                       const selected = settings.planetTheme === theme.id;
                       const cardStyle = selected
-                        ? theme.isOmen
-                          ? 'border-cyan-400/70 bg-gradient-to-r from-indigo-950/60 to-cyan-500/15 ring-1 ring-cyan-400/35'
-                          : theme.exclusive
-                          ? 'border-fuchsia-400/70 bg-gradient-to-r from-fuchsia-500/15 to-teal-400/10 ring-1 ring-fuchsia-400/35'
-                          : 'border-emerald-400/60 bg-emerald-500/10 ring-1 ring-emerald-400/30'
-                        : theme.isOmen
-                        ? 'border-cyan-400/25 bg-gradient-to-r from-indigo-950/35 to-cyan-500/[0.06] hover:from-indigo-950/50 hover:to-cyan-500/12'
-                        : theme.exclusive
-                        ? 'border-fuchsia-400/25 bg-gradient-to-r from-fuchsia-500/[0.06] to-teal-400/[0.05] hover:from-fuchsia-500/12 hover:to-teal-400/10'
+                        ? 'border-emerald-400/60 bg-emerald-500/10 ring-1 ring-emerald-400/30'
                         : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]';
 
                       return (
@@ -273,33 +235,10 @@ export default function ExtensionSettings({ onClose }) {
                             {theme.isTimer && (
                               <span className="font-mono text-[9px] font-bold text-white/85">00:00</span>
                             )}
-                            {theme.isClove && (
-                              <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-white drop-shadow">
-                                <path d="M12 10.5c-1.5-3.2-5.5-5.5-7.8-4-2 1.3-1.2 4.8 1.5 6.3-2 1.2-2.2 3.8-.5 4.9 1.8 1.1 4.8-.5 6.3-3.2v4.5h1v-4.5c1.5 2.7 4.5 4.3 6.3 3.2 1.7-1.1 1.5-3.7-.5-4.9 2.7-1.5 3.5-5 1.5-6.3-2.3-1.5-6.3.8-7.8 4Z" />
-                              </svg>
-                            )}
-                            {theme.isOmen && (
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" className="w-5 h-5 text-cyan-200 drop-shadow">
-                                <path d="M5 18c1.5-7 3.5-12 7-12s5.5 5 7 12" />
-                                <path d="M9.5 11.5v3M12 10.5v4M14.5 11.5v3" className="text-cyan-300" />
-                              </svg>
-                            )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <span className="text-[13px] font-medium text-white/95">{theme.name}</span>
-                              {theme.exclusive && (
-                                <Badge
-                                  variant="outline"
-                                  className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0 rounded-full ${
-                                    theme.isOmen
-                                      ? 'bg-gradient-to-r from-indigo-500/30 to-cyan-500/25 border-cyan-300/35 text-cyan-100'
-                                      : 'bg-gradient-to-r from-fuchsia-500/25 to-teal-400/25 border-fuchsia-300/35 text-fuchsia-100'
-                                  }`}
-                                >
-                                  Exclusive
-                                </Badge>
-                              )}
                             </div>
                             <div className="text-[11px] text-white/45 truncate">{theme.subtitle}</div>
                           </div>
@@ -308,56 +247,6 @@ export default function ExtensionSettings({ onClose }) {
                     })}
                   </div>
                 </section>
-
-                {settings.planetTheme === 'omen' && (
-                  <section className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.04] p-4 space-y-2.5">
-                    <h3 className="text-xs font-medium uppercase tracking-wide text-cyan-100/80">Omen Playback Speed</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {OMEN_SPEEDS.map((opt) => {
-                        const active = (settings.omenSpeed ?? 1) === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => updateSetting('omenSpeed', opt.value)}
-                            className={`px-3 py-1.5 rounded-xl text-[12px] border transition cursor-pointer ${
-                              active
-                                ? 'bg-white/15 border-cyan-300/50 text-white font-medium'
-                                : 'bg-white/[0.03] border-white/10 text-white/65 hover:text-white hover:bg-white/[0.07]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {settings.planetTheme === 'clove' && (
-                  <section className="rounded-xl border border-fuchsia-400/20 bg-fuchsia-500/[0.04] p-4 space-y-2.5">
-                    <h3 className="text-xs font-medium uppercase tracking-wide text-fuchsia-100/80">Clove Playback Speed</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {CLOVE_SPEEDS.map((opt) => {
-                        const active = (settings.cloveSpeed ?? 0.5) === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => updateSetting('cloveSpeed', opt.value)}
-                            className={`px-3 py-1.5 rounded-xl text-[12px] border transition cursor-pointer ${
-                              active
-                                ? 'bg-white/15 border-fuchsia-300/50 text-white font-medium'
-                                : 'bg-white/[0.03] border-white/10 text-white/65 hover:text-white hover:bg-white/[0.07]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
 
                 {settings.planetTheme === 'countdown' && (
                   <section className="rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-3">

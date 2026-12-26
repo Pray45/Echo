@@ -17,7 +17,7 @@ export default function QuickDockManager({ onClose }) {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose?.(); }}>
-      <DialogContent className="clove-surface w-[560px] max-w-[94vw] max-h-[86vh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl border-white/15 bg-neutral-900/90 backdrop-blur-2xl shadow-[0_12px_48px_-12px_rgba(0,0,0,0.75)]">
+      <DialogContent className="echo-surface w-[560px] max-w-[94vw] max-h-[86vh] p-0 gap-0 flex flex-col overflow-hidden rounded-2xl border-white/15 bg-neutral-900/90 backdrop-blur-2xl shadow-[0_12px_48px_-12px_rgba(0,0,0,0.75)]">
         <DialogHeader className="px-5 py-4 border-b border-white/10 shrink-0">
           <DialogTitle className="text-white font-semibold tracking-wide text-sm">
             Manage Quick Dock

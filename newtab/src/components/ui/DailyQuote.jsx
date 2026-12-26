@@ -211,124 +211,6 @@ const QUOTES = [
     }
   ];
 
-const CLOVE_VOICE_LINES = [
-  {
-    text: "I've got all the time in the world.",
-    author: "Clove · Agent Select"
-  },
-  {
-    text: "You had your fun, my turn!",
-    author: "Clove · Not Dead Yet"
-  },
-  {
-    text: "Back like I never left!",
-    author: "Clove · Not Dead Yet"
-  },
-  {
-    text: "No peekin'!",
-    author: "Clove · Ruse"
-  },
-  {
-    text: "I'm back for good!",
-    author: "Clove · Revived"
-  },
-  {
-    text: "Think I'll stay!",
-    author: "Clove · Revived"
-  },
-  {
-    text: "That was close!",
-    author: "Clove · Revived"
-  },
-  {
-    text: "Who's ready to die for this mission? I am! But you know, I'm cheating.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "Look at this team! We're gonna kill it! And by 'it' I mean those bams over there.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "I know I can come back to life and all, but bullets still hurt, so don't get any bright ideas.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "Wait. Wait. Wait. I have a rock in my shoe... Nice. Free rock.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "You know what we should do? I'll tell ya. We should win.",
-    author: "Clove · Attacker"
-  },
-  {
-    text: "Ah. Radianite, we meet again.",
-    author: "Clove · Attacker"
-  },
-  {
-    text: "Take 'em dead and alive. Probably dead. Well. Preferably dead.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "Let me get this right, we're Earth's only defense and we still pay for our own weapons? Ridiculous...",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "Have I been aging? Like at all? Still not sure how this whole living forever thing works.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "It's fun being a secret agent and all. But I really hope that there's an alternate universe out there where I'm just growing old with a bunch of cats.",
-    author: "Clove · Match Start"
-  },
-  {
-    text: "So are we gonna talk about the empty locker back at base? The one with the scratched out 08? Anyone? No one? Okay...",
-    author: "Clove · Match Start"
-  }
-];
-
-const OMEN_VOICE_LINES = [
-  {
-    text: "Watch them run!",
-    author: "Omen · From the Shadows"
-  },
-  {
-    text: "Scatter!",
-    author: "Omen · From the Shadows"
-  },
-  {
-    text: "Shadows traveling.",
-    author: "Omen · Dark Cover"
-  },
-  {
-    text: "Cover going out.",
-    author: "Omen · Dark Cover"
-  },
-  {
-    text: "Boo.",
-    author: "Omen · Kill"
-  },
-  {
-    text: "Sage, the life you give… do you ever wonder where it's taken from?",
-    author: "Omen · Pre-Round (to Sage)"
-  },
-  {
-    text: "I feel the strain. Block it out, Omen.",
-    author: "Omen · Buy Phase"
-  },
-  {
-    text: "They think they know pain? They can't begin to comprehend it.",
-    author: "Omen · Match Start"
-  },
-  {
-    text: "I am the beginning. I am the end.",
-    author: "Omen · Round Start"
-  },
-  {
-    text: "Split. Ahhh... They don't know the meaning of the word.",
-    author: "Omen · Split"
-  }
-];
-
 function pickRandomEntry(pool, currentText) {
   if (pool.length <= 1) return pool[0];
   const filtered = currentText ? pool.filter((item) => item.text !== currentText) : pool;
@@ -336,27 +218,26 @@ function pickRandomEntry(pool, currentText) {
   return source[Math.floor(Math.random() * source.length)];
 }
 
-const DailyQuote = ({ isClove = false, isOmen = false }) => {
+const DailyQuote = () => {
   const [quote, setQuote] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
 
-  const isVoiceLineTheme = isClove || isOmen;
 
   useEffect(() => {
     setIsLoading(true);
-    const pool = isClove ? CLOVE_VOICE_LINES : isOmen ? OMEN_VOICE_LINES : QUOTES;
+    const pool = QUOTES;
     const timer = setTimeout(() => {
       setQuote(pickRandomEntry(pool));
       setIsLoading(false);
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [isClove, isOmen]);
+  }, []);
 
   const refreshQuote = () => {
     setIsLoading(true);
-    const pool = isClove ? CLOVE_VOICE_LINES : isOmen ? OMEN_VOICE_LINES : QUOTES;
+    const pool = QUOTES;
     setTimeout(() => {
       setQuote((prev) => pickRandomEntry(pool, prev?.text));
       setIsLoading(false);
@@ -379,7 +260,7 @@ const DailyQuote = ({ isClove = false, isOmen = false }) => {
           variant="ghost"
           size="icon"
           onClick={toggleVisibility}
-          className="clove-surface clove-surface-interactive w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 backdrop-blur-2xl border border-white/10 shadow-[0_6px_28px_-6px_rgba(0,0,0,0.7)]"
+          className="echo-surface echo-surface-interactive w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 backdrop-blur-2xl border border-white/10 shadow-[0_6px_28px_-6px_rgba(0,0,0,0.7)]"
         >
           <MessageSquareQuote className="w-5 h-5 text-white" />
         </Button>
@@ -395,37 +276,10 @@ const DailyQuote = ({ isClove = false, isOmen = false }) => {
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
       className="fixed top-3 left-3 z-[9999] max-w-[18rem]"
     >
-      <Card className="clove-surface bg-white/5 backdrop-blur-2xl border-white/10 rounded-xl p-3 shadow-[0_4px_18px_-6px_rgba(0,0,0,0.65)]">
+      <Card className="echo-surface bg-white/5 backdrop-blur-2xl border-white/10 rounded-xl p-3 shadow-[0_4px_18px_-6px_rgba(0,0,0,0.65)]">
         {/* Header */}
   <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
-            {isClove ? (
-              <svg
-                className="w-4 h-4 text-fuchsia-300"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 12C9.5 6.5 3.5 5 3.5 10.5c0 3.3 3.2 4.3 5.5 3.2-2.2 1.8-2.2 5.3.7 5.3 1.4 0 2.3-1.2 2.3-3" />
-                <path d="M12 12c2.5-5.5 8.5-7 8.5-1.5 0 3.3-3.2 4.3-5.5 3.2 2.2 1.8 2.2 5.3-.7 5.3-1.4 0-2.3-1.2-2.3-3" />
-                <path d="M12 8v9" className="text-teal-300" stroke="currentColor" />
-              </svg>
-            ) : isOmen ? (
-              <svg
-                className="w-4 h-4 text-cyan-300"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              >
-                <path d="M5 18c1.5-7 3.5-12 7-12s5.5 5 7 12" />
-                <path d="M9.5 11.5v3M12 10.5v4M14.5 11.5v3" className="text-indigo-300" />
-              </svg>
-            ) : (
               <svg
                 className="w-4 h-4 text-white/75"
                 fill="currentColor"
@@ -433,17 +287,10 @@ const DailyQuote = ({ isClove = false, isOmen = false }) => {
               >
                 <path d="M14,17H7V15H14M17,13H7V11H17M17,9H7V7H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z" />
               </svg>
-            )}
             <h3
-              className={`text-[11px] font-medium tracking-wide ${
-                isClove
-                  ? 'text-fuchsia-200/90 uppercase tracking-[0.12em]'
-                  : isOmen
-                  ? 'text-cyan-200/90 uppercase tracking-[0.12em]'
-                  : 'text-white/65'
-              }`}
+              className="text-[11px] font-medium tracking-wide text-white/65"
             >
-              {isClove ? 'Clove Voice Line' : isOmen ? 'Omen Voice Line' : 'Daily Quote'}
+              Daily Quote
             </h3>
           </div>
           <div className="flex items-center gap-1">
@@ -454,7 +301,7 @@ const DailyQuote = ({ isClove = false, isOmen = false }) => {
               onClick={refreshQuote}
               disabled={isLoading}
               className="hover:bg-white/10 text-white/50 hover:text-white"
-              title={isVoiceLineTheme ? 'New voice line' : 'New quote'}
+              title={'New quote'}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
@@ -464,7 +311,7 @@ const DailyQuote = ({ isClove = false, isOmen = false }) => {
               size="icon-xs"
               onClick={toggleVisibility}
               className="hover:bg-white/10 text-white/50 hover:text-white"
-              title={isVoiceLineTheme ? 'Hide voice line' : 'Hide quote'}
+              title={'Hide quote'}
             >
               <X className="w-3.5 h-3.5" />
             </Button>
@@ -496,16 +343,12 @@ const DailyQuote = ({ isClove = false, isOmen = false }) => {
               transition={{ duration: 0.3 }}
             >
               <blockquote
-                className={`text-xs leading-snug mb-2.5 italic tracking-wide ${
-                  isClove ? 'text-fuchsia-50/90' : isOmen ? 'text-cyan-50/90' : 'text-white/85'
-                }`}
+                className="text-xs leading-snug mb-2.5 italic tracking-wide text-white/85"
               >
                 "{quote?.text}"
               </blockquote>
               <cite
-                className={`text-[10px] not-italic tracking-wide ${
-                  isClove ? 'text-teal-300/75' : isOmen ? 'text-cyan-300/75' : 'text-white/40'
-                }`}
+                className="text-[10px] not-italic tracking-wide text-white/40"
               >
                 — {quote?.author}
               </cite>
